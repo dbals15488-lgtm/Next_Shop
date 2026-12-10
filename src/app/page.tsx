@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import { mockProducts } from "@/lib/mockData";
+import { getProducts } from "@/lib/services/productService";
+import { seedProducts } from "@/lib/seed";
 import ProductCard from "@/components/product/ProductCard";
 import { useRecentStore } from "@/store/useRecentStore";
 import type { Product } from "@/types";
@@ -55,11 +56,22 @@ function CarouselSection({ title, linkHref, items, visibleCount = 4 }: { title: 
 }
 
 export default function Home() {
-  const featured = mockProducts.slice(0, 8);
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
   const recentItems = useRecentStore((state) => state.items).slice(0, 8);
 
+  useEffect(() => {
+    async function load() {
+      await seedProducts();
+      const data = await getProducts();
+      setAllProducts(data);
+    }
+    load();
+  }, []);
+
+  const featured = allProducts.slice(0, 8);
+
   const recentProducts: Product[] = recentItems
-    .map((item) => mockProducts.find((p) => p.id === item.productId))
+    .map((item) => allProducts.find((p) => p.id === item.productId))
     .filter((p): p is Product => p !== undefined);
 
   return (

@@ -2,10 +2,10 @@
 
 import { Suspense, useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { mockProducts } from "@/lib/mockData";
+import { getProductById } from "@/lib/services/productService";
 import { useCartStore } from "@/store/useCartStore";
 import { useRecentStore } from "@/store/useRecentStore";
-import type { ProductOption, SubOption, Review } from "@/types";
+import type { Product, ProductOption, SubOption, Review } from "@/types";
 import styles from "./page.module.css";
 
 function ProductDetail() {
@@ -13,8 +13,8 @@ function ProductDetail() {
   const router = useRouter();
   const productId = params.id as string;
 
-  const product = mockProducts.find((p) => p.id === productId);
-
+  const [product, setProduct] = useState<Product | null>(null);
+  const [loading, setLoading] = useState(true);
   const [selectedOption, setSelectedOption] = useState<ProductOption | null>(null);
   const [selectedSub, setSelectedSub] = useState<SubOption | null>(null);
   const [quantity, setQuantity] = useState(1);
@@ -23,17 +23,21 @@ function ProductDetail() {
   const addRecent = useRecentStore((state) => state.addItem);
 
   useEffect(() => {
-    if (product) {
-      addRecent({ productId: product.id, productName: product.name, thumbnail: product.thumbnail, price: product.price, category: product.category });
-    }
+    getProductById(productId).then((data) => {
+      setProduct(data);
+      setLoading(false);
+      if (data) {
+        addRecent({ productId: data.id, productName: data.name, thumbnail: data.thumbnail, price: data.price, category: data.category });
+      }
+    });
   }, [productId]);
 
+  if (loading) {
+    return <div className={styles.container}><p>로딩 중...</p></div>;
+  }
+
   if (!product) {
-    return (
-      <div className={styles.container}>
-        <p>상품을 찾을 수 없습니다.</p>
-      </div>
-    );
+    return <div className={styles.container}><p>상품을 찾을 수 없습니다.</p></div>;
   }
 
   function handleOptionClick(option: ProductOption) {

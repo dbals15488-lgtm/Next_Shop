@@ -2,9 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useAuthStore } from "@/store/useAuthStore";
 import styles from "../login/page.module.css";
 
 export default function SignupPage() {
+  const router = useRouter();
+  const signup = useAuthStore((state) => state.signup);
   const [form, setForm] = useState({
     email: "",
     password: "",
@@ -38,9 +42,29 @@ export default function SignupPage() {
       return;
     }
 
+    if (!/[a-zA-Z]/.test(form.password) || !/[0-9]/.test(form.password)) {
+      setError("비밀번호는 영문과 숫자를 모두 포함해야 합니다");
+      return;
+    }
+
     setLoading(true);
-    alert("Firebase Auth 연동 후 사용 가능합니다!");
-    setLoading(false);
+    try {
+      await signup(form.email, form.password, form.name);
+      router.push("/");
+    } catch (err) {
+      const code = (err as { code?: string }).code;
+      if (code === "auth/email-already-in-use") {
+        setError("이미 사용 중인 이메일입니다");
+      } else if (code === "auth/weak-password") {
+        setError("비밀번호가 너무 약합니다");
+      } else if (code === "auth/invalid-email") {
+        setError("유효하지 않은 이메일 형식입니다");
+      } else {
+        setError("회원가입에 실패했습니다. 다시 시도해주세요");
+      }
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -107,10 +131,6 @@ export default function SignupPage() {
             {loading ? "가입 중..." : "회원가입"}
           </button>
         </form>
-
-        <p className={styles.firebaseMsg}>
-          Firebase Auth 연동 전 UI 미리보기입니다
-        </p>
 
         <p className={styles.switchText}>
           이미 계정이 있으신가요?

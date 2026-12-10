@@ -1,17 +1,35 @@
 "use client";
 
-import { useState } from "react";
-import { mockProducts, categories } from "@/lib/mockData";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
+import { categories } from "@/lib/mockData";
+import { getProducts } from "@/lib/services/productService";
 import ProductCard from "@/components/product/ProductCard";
+import type { Product } from "@/types";
 import styles from "./page.module.css";
 
 export default function ProductsPage() {
-  const [selectedCategory, setSelectedCategory] = useState("전체");
+  const searchParams = useSearchParams();
+  const categoryParam = searchParams.get("category") ?? "전체";
+  const [selectedCategory, setSelectedCategory] = useState(categoryParam);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setSelectedCategory(categoryParam);
+  }, [categoryParam]);
+
+  useEffect(() => {
+    getProducts().then((data) => {
+      setProducts(data);
+      setLoading(false);
+    });
+  }, []);
 
   const filtered =
     selectedCategory === "전체"
-      ? mockProducts
-      : mockProducts.filter((p) => p.category === selectedCategory);
+      ? products
+      : products.filter((p) => p.category === selectedCategory);
 
   return (
     <div className={styles.container}>
@@ -31,11 +49,17 @@ export default function ProductsPage() {
 
       <p className={styles.count}>총 {filtered.length}개 상품</p>
 
-      <div className={styles.grid}>
-        {filtered.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </div>
+      {loading ? (
+        <p style={{ textAlign: "center", padding: "60px 0", color: "var(--color-text-muted)" }}>
+          상품을 불러오는 중...
+        </p>
+      ) : (
+        <div className={styles.grid}>
+          {filtered.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

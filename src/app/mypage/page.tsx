@@ -1,58 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useAuthStore } from "@/store/useAuthStore";
+import { getOrdersByUser } from "@/lib/services/orderService";
+import { seedOrders } from "@/lib/seed";
 import type { Order, OrderStatus } from "@/types";
 import styles from "./page.module.css";
-
-// 가짜 주문 데이터
-const mockOrders: Order[] = [
-  {
-    id: "ORD-001",
-    userId: "user1",
-    items: [
-      { productId: "1", productName: "오버핏 니트 가디건", thumbnail: "", optionId: "opt1", optionName: "블랙", subOptionId: "sub2", subOptionName: "M", price: 45000, quantity: 1 },
-    ],
-    totalPrice: 45000,
-    discountAmount: 0,
-    finalPrice: 45000,
-    status: "shipping",
-    paymentKey: "pay_001",
-    address: { name: "홍길동", phone: "010-1234-5678", zipCode: "06234", address: "서울시 강남구", detailAddress: "101호" },
-    createdAt: "2026-12-08",
-    updatedAt: "2026-12-09",
-  },
-  {
-    id: "ORD-002",
-    userId: "user1",
-    items: [
-      { productId: "3", productName: "베이직 라운드 티셔츠", thumbnail: "", optionId: "opt4", optionName: "블랙", subOptionId: "sub10", subOptionName: "S", price: 15000, quantity: 2 },
-    ],
-    totalPrice: 30000,
-    discountAmount: 0,
-    finalPrice: 33000,
-    status: "delivered",
-    paymentKey: "pay_002",
-    address: { name: "홍길동", phone: "010-1234-5678", zipCode: "06234", address: "서울시 강남구", detailAddress: "101호" },
-    createdAt: "2026-12-01",
-    updatedAt: "2026-12-05",
-  },
-  {
-    id: "ORD-003",
-    userId: "user1",
-    items: [
-      { productId: "5", productName: "레더 토트백", thumbnail: "", optionId: "opt9", optionName: "블랙", subOptionId: "sub19", subOptionName: "FREE", price: 68000, quantity: 1 },
-    ],
-    totalPrice: 68000,
-    discountAmount: 0,
-    finalPrice: 68000,
-    status: "cancelled",
-    paymentKey: "pay_003",
-    address: { name: "홍길동", phone: "010-1234-5678", zipCode: "06234", address: "서울시 강남구", detailAddress: "101호" },
-    createdAt: "2026-11-25",
-    updatedAt: "2026-11-26",
-  },
-];
 
 type TabType = "orders" | "tracking" | "coupons";
 
@@ -93,11 +47,36 @@ function formatPrice(price: number): string {
 
 export default function MyPage() {
   const [activeTab, setActiveTab] = useState<TabType>("orders");
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  const user = useAuthStore((s) => s.user);
+  const isAuthLoading = useAuthStore((s) => s.isLoading);
 
-  // 나중에 Firebase Auth 연동 후 실제 로그인 체크
-  const isLoggedIn = true;
+  useEffect(() => {
+    async function load() {
+      if (!user) {
+        setLoading(false);
+        return;
+      }
+      await seedOrders(user.uid);
+      const data = await getOrdersByUser(user.uid);
+      setOrders(data);
+      setLoading(false);
+    }
+    if (!isAuthLoading) {
+      load();
+    }
+  }, [user, isAuthLoading]);
 
-  if (!isLoggedIn) {
+  if (isAuthLoading || loading) {
+    return (
+      <div className={styles.container}>
+        <p style={{ textAlign: "center", padding: "60px 0", color: "#999" }}>로딩 중...</p>
+      </div>
+    );
+  }
+
+  if (!user) {
     return (
       <div className={styles.container}>
         <div className={styles.notLoggedIn}>
@@ -137,29 +116,33 @@ export default function MyPage() {
       {/* 주문내역 탭 */}
       {activeTab === "orders" && (
         <div>
-          {mockOrders.map((order) => (
-            <div key={order.id} className={styles.orderCard}>
-              <div className={styles.orderHeader}>
-                <span className={styles.orderDate}>{order.createdAt} · {order.id}</span>
-                <span className={`${styles.orderStatus} ${statusStyleMap[order.status] || ""}`}>
-                  {statusLabels[order.status]}
-                </span>
+          {orders.length === 0 ? (
+            <div className={styles.emptyTab}>주문 내역이 없습니다</div>
+          ) : (
+            orders.map((order) => (
+              <div key={order.id} className={styles.orderCard}>
+                <div className={styles.orderHeader}>
+                  <span className={styles.orderDate}>{order.createdAt} · {order.id}</span>
+                  <span className={`${styles.orderStatus} ${statusStyleMap[order.status] || ""}`}>
+                    {statusLabels[order.status]}
+                  </span>
+                </div>
+                <p className={styles.orderItems}>
+                  {order.items[0].productName}
+                  {order.items.length > 1 && ` 외 ${order.items.length - 1}건`}
+                  {" "}({order.items[0].optionName}/{order.items[0].subOptionName})
+                </p>
+                <p className={styles.orderPrice}>{formatPrice(order.finalPrice)}</p>
               </div>
-              <p className={styles.orderItems}>
-                {order.items[0].productName}
-                {order.items.length > 1 && ` 외 ${order.items.length - 1}건`}
-                {" "}({order.items[0].optionName}/{order.items[0].subOptionName})
-              </p>
-              <p className={styles.orderPrice}>{formatPrice(order.finalPrice)}</p>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       )}
 
       {/* 배송추적 탭 */}
       {activeTab === "tracking" && (
         <div>
-          {mockOrders
+          {orders
             .filter((o) => o.status !== "cancelled" && o.status !== "return_requested" && o.status !== "exchange_requested")
             .map((order) => {
               const currentStep = statusToStep[order.status] ?? 0;
