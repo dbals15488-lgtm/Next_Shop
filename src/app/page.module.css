@@ -1,0 +1,245 @@
+/* ── 히어로 배너 ── */
+.hero {
+  background: linear-gradient(135deg, #F0EDFF 0%, #E8F4FD 50%, #FFF0F0 100%);
+  padding: 80px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 420px;
+  position: relative;
+  overflow: hidden;
+}
+
+:global(html.dark) .hero {
+  background: linear-gradient(135deg, #1A1A30 0%, #161630 50%, #201A28 100%);
+}
+
+.hero::before {
+  content: "";
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+  background: rgba(108, 99, 255, 0.06);
+  top: -100px;
+  right: -100px;
+}
+
+:global(html.dark) .hero::before {
+  background: rgba(108, 99, 255, 0.12);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  background: rgba(255, 107, 107, 0.06);
+  bottom: -80px;
+  left: -80px;
+}
+
+:global(html.dark) .hero::after {
+  background: rgba(255, 107, 107, 0.08);
+}
+
+.heroContent {
+  text-align: center;
+  max-width: 600px;
+  position: relative;
+  z-index: 1;
+}
+
+.heroBadge {
+  display: inline-block;
+  padding: 6px 20px;
+  background: var(--color-primary);
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: #fff;
+  margin-bottom: 24px;
+}
+
+.heroTitle {
+  font-size: 56px;
+  font-weight: 800;
+  color: var(--color-text);
+  letter-spacing: -1px;
+  margin-bottom: 16px;
+}
+
+:global(html.dark) .heroTitle {
+  color: #FFFFFF;
+}
+
+.heroDesc {
+  font-size: 18px;
+  color: var(--color-text-secondary);
+  margin-bottom: 40px;
+  line-height: 1.6;
+}
+
+:global(html.dark) .heroDesc {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.heroButton {
+  display: inline-block;
+  padding: 14px 48px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 100px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.heroButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(108, 99, 255, 0.3);
+}
+
+/* ── 섹션 공통 ── */
+.section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 60px 24px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 32px;
+}
+
+.sectionTitle {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.sectionControls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-direction: row-reverse;
+}
+
+.sectionLink {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-accent);
+  transition: opacity 0.2s;
+}
+
+.sectionLink:hover {
+  opacity: 0.7;
+}
+
+.carouselNav {
+  display: flex;
+  gap: 8px;
+}
+
+/* ── 캐러셀 슬라이더 ── */
+.carouselViewport {
+  overflow: hidden;
+}
+
+.carouselTrack {
+  display: flex;
+  transition: transform 0.4s ease;
+}
+
+.carouselItem {
+  flex: 0 0 25%;
+  padding: 0 12px;
+  box-sizing: border-box;
+}
+
+.carouselBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid rgba(108, 99, 255, 0.15);
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.carouselIcon {
+  width: 18px;
+  height: 18px;
+  filter: brightness(0) saturate(100%) invert(38%) sepia(96%) saturate(2758%) hue-rotate(233deg) brightness(101%) contrast(101%);
+}
+
+.carouselBtn:hover:not(:disabled) {
+  background: #fff;
+  border-color: rgba(108, 99, 255, 0.3);
+  box-shadow: 0 2px 8px rgba(108, 99, 255, 0.15);
+}
+
+.carouselBtnDisabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+:global(html.dark) .carouselBtn {
+  background: linear-gradient(135deg, #2A2545, #1E1A3A);
+  border-color: rgba(139, 131, 255, 0.2);
+}
+
+:global(html.dark) .carouselIcon {
+  filter: brightness(0) saturate(100%) invert(55%) sepia(80%) saturate(2000%) hue-rotate(230deg) brightness(110%) contrast(100%);
+}
+
+:global(html.dark) .carouselBtn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #352F55, #2A2545);
+  border-color: rgba(139, 131, 255, 0.35);
+  box-shadow: 0 2px 8px rgba(139, 131, 255, 0.2);
+}
+
+@media (max-width: 768px) {
+  .hero {
+    min-height: 320px;
+    padding: 60px 20px;
+  }
+
+  .heroTitle {
+    font-size: 36px;
+  }
+
+  .heroDesc {
+    font-size: 15px;
+  }
+
+  .carouselItem {
+    flex: 0 0 50%;
+  }
+
+  .section {
+    padding: 40px 16px;
+  }
+
+  .carouselBtnLeft {
+    left: -4px;
+  }
+
+  .carouselBtnRight {
+    right: -4px;
+  }
+}
+
+@media (max-width: 1024px) and (min-width: 769px) {
+  .carouselItem {
+    flex: 0 0 33.333%;
+  }
+}

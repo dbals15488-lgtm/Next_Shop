@@ -1,69 +1,106 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { mockProducts } from "@/lib/mockData";
+import ProductCard from "@/components/product/ProductCard";
+import { useRecentStore } from "@/store/useRecentStore";
+import type { Product } from "@/types";
+import styles from "./page.module.css";
+
+function CarouselSection({ title, linkHref, items, visibleCount = 4 }: { title: string; linkHref: string; items: React.ReactNode[]; visibleCount?: number }) {
+  const [offset, setOffset] = useState(0);
+  const maxOffset = Math.max(0, items.length - visibleCount);
+  const hasPrev = offset > 0;
+  const hasNext = offset < maxOffset;
+
+  return (
+    <>
+      <div className={styles.sectionHeader}>
+        <h2 className={styles.sectionTitle}>{title}</h2>
+        <div className={styles.sectionControls}>
+          <Link href={linkHref} className={styles.sectionLink}>전체보기 →</Link>
+          <div className={styles.carouselNav}>
+            <button
+              className={`${styles.carouselBtn} ${!hasPrev ? styles.carouselBtnDisabled : ""}`}
+              onClick={() => setOffset((o) => Math.max(0, o - 1))}
+              disabled={!hasPrev}
+            >
+              <img src="https://img.icons8.com/?id=H7BgN38BQpxA&format=png&size=48" alt="이전" className={styles.carouselIcon} />
+            </button>
+            <button
+              className={`${styles.carouselBtn} ${!hasNext ? styles.carouselBtnDisabled : ""}`}
+              onClick={() => setOffset((o) => Math.min(maxOffset, o + 1))}
+              disabled={!hasNext}
+            >
+              <img src="https://img.icons8.com/?id=tcefkj4jmLp3&format=png&size=48" alt="다음" className={styles.carouselIcon} />
+            </button>
+          </div>
+        </div>
+      </div>
+      <div className={styles.carouselViewport}>
+        <div
+          className={styles.carouselTrack}
+          style={{ transform: `translateX(-${offset * (100 / visibleCount)}%)` }}
+        >
+          {items.map((item, i) => (
+            <div key={i} className={styles.carouselItem}>
+              {item}
+            </div>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
 
 export default function Home() {
+  const featured = mockProducts.slice(0, 8);
+  const recentItems = useRecentStore((state) => state.items).slice(0, 8);
+
+  const recentProducts: Product[] = recentItems
+    .map((item) => mockProducts.find((p) => p.id === item.productId))
+    .filter((p): p is Product => p !== undefined);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div>
+      {/* 히어로 배너 */}
+      <section className={styles.hero}>
+        <div className={styles.heroContent}>
+          <span className={styles.heroBadge}>NEW ARRIVAL</span>
+          <h1 className={styles.heroTitle}>NextShop</h1>
+          <p className={styles.heroDesc}>
+            트렌디한 패션 아이템을 만나보세요
           </p>
+          <Link href="/products" className={styles.heroButton}>
+            쇼핑하기
+          </Link>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </section>
+
+      {/* 추천 상품 */}
+      <section className={styles.section}>
+        <CarouselSection
+          title="추천 상품"
+          linkHref="/products"
+          items={featured.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        />
+      </section>
+
+      {/* 최근 본 상품 */}
+      {recentProducts.length > 0 && (
+        <section className={styles.section} style={{ paddingTop: 0 }}>
+          <CarouselSection
+            title="최근 본 상품"
+            linkHref="/products"
+            items={recentProducts.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          />
+        </section>
+      )}
     </div>
   );
 }

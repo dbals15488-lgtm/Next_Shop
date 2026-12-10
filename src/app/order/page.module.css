@@ -1,0 +1,233 @@
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+.title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 32px;
+}
+
+.empty {
+  text-align: center;
+  padding: 80px 0;
+  color: var(--color-text-muted);
+  font-size: 16px;
+}
+
+.layout {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+}
+
+/* 왼쪽: 배송지 입력 폼 */
+.formSection {
+  flex: 1;
+}
+
+.sectionTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--color-text);
+}
+
+.fieldGroup {
+  margin-bottom: 20px;
+}
+
+.label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 6px;
+}
+
+.required {
+  color: var(--color-error);
+  margin-left: 2px;
+}
+
+.input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--color-text);
+  background: var(--color-background);
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.input:focus {
+  border-color: var(--color-accent);
+}
+
+.inputError {
+  border-color: var(--color-error);
+}
+
+.errorMsg {
+  font-size: 12px;
+  color: var(--color-error);
+  margin-top: 4px;
+}
+
+.addressRow {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.addressBtn {
+  padding: 12px 20px;
+  background: var(--color-accent);
+  color: #fff;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  flex-shrink: 0;
+}
+
+.addressBtn:hover {
+  opacity: 0.9;
+}
+
+/* 주문 상품 목록 */
+.orderItems {
+  margin-top: 32px;
+}
+
+.orderItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.orderItemLeft {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.orderItemName {
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.orderItemOption {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.orderItemQty {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.orderItemPrice {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* 오른쪽: 결제 요약 */
+.summary {
+  width: 320px;
+  position: sticky;
+  top: 100px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 24px;
+  flex-shrink: 0;
+}
+
+.summaryTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.summaryRow {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.summaryLabel {
+  color: var(--color-text-secondary);
+}
+
+.summaryValue {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.summaryTotal {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.summaryTotalLabel {
+  color: var(--color-text);
+}
+
+.summaryTotalValue {
+  color: var(--color-point);
+}
+
+.payBtn {
+  width: 100%;
+  margin-top: 20px;
+  padding: 14px;
+  background: var(--color-point);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.payBtn:hover {
+  opacity: 0.9;
+}
+
+.payBtnDisabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* 반응형 */
+@media (max-width: 768px) {
+  .layout {
+    flex-direction: column;
+  }
+
+  .summary {
+    width: 100%;
+    position: static;
+  }
+}
