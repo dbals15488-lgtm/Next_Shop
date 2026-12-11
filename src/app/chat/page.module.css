@@ -165,6 +165,26 @@
   cursor: not-allowed;
 }
 
+.aiName {
+  color: #8b5cf6;
+}
+
+.aiBubble {
+  background: linear-gradient(135deg, #f0e6ff, #e8f0fe) !important;
+  color: var(--color-text) !important;
+  border: 1px solid #d4b8ff !important;
+}
+
+.typing {
+  display: inline-block;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
 @media (max-width: 768px) {
   .container {
     padding: 24px 16px;
