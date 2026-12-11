@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { getProducts } from "@/lib/services/productService";
 import { seedProducts } from "@/lib/seed";
@@ -9,11 +9,33 @@ import { useRecentStore } from "@/store/useRecentStore";
 import type { Product } from "@/types";
 import styles from "./page.module.css";
 
-function CarouselSection({ title, linkHref, items, visibleCount = 4 }: { title: string; linkHref: string; items: React.ReactNode[]; visibleCount?: number }) {
+function useVisibleCount() {
+  const [count, setCount] = useState(4);
+
+  useEffect(() => {
+    function update() {
+      const w = window.innerWidth;
+      setCount(w <= 768 ? 2 : w <= 1024 ? 3 : 4);
+    }
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
+
+  return count;
+}
+
+function CarouselSection({ title, linkHref, items }: { title: string; linkHref: string; items: React.ReactNode[] }) {
   const [offset, setOffset] = useState(0);
+  const visibleCount = useVisibleCount();
   const maxOffset = Math.max(0, items.length - visibleCount);
-  const hasPrev = offset > 0;
-  const hasNext = offset < maxOffset;
+  const clampedOffset = Math.min(offset, maxOffset);
+  const hasPrev = clampedOffset > 0;
+  const hasNext = clampedOffset < maxOffset;
+
+  useEffect(() => {
+    if (offset > maxOffset) setOffset(maxOffset);
+  }, [offset, maxOffset]);
 
   return (
     <>
@@ -36,13 +58,14 @@ function CarouselSection({ title, linkHref, items, visibleCount = 4 }: { title: 
             >
               <img src="https://img.icons8.com/?id=tcefkj4jmLp3&format=png&size=48" alt="다음" className={styles.carouselIcon} />
             </button>
+
           </div>
         </div>
       </div>
       <div className={styles.carouselViewport}>
         <div
           className={styles.carouselTrack}
-          style={{ transform: `translateX(-${offset * (100 / visibleCount)}%)` }}
+          style={{ transform: `translateX(-${clampedOffset * (100 / visibleCount)}%)` }}
         >
           {items.map((item, i) => (
             <div key={i} className={styles.carouselItem}>
@@ -68,11 +91,15 @@ export default function Home() {
     load();
   }, []);
 
-  const featured = allProducts.slice(0, 8);
+  const featured = useMemo(() => allProducts.slice(0, 8), [allProducts]);
 
-  const recentProducts: Product[] = recentItems
-    .map((item) => allProducts.find((p) => p.id === item.productId))
-    .filter((p): p is Product => p !== undefined);
+  const recentProducts = useMemo<Product[]>(
+    () =>
+      recentItems
+        .map((item) => allProducts.find((p) => p.id === item.productId))
+        .filter((p): p is Product => p !== undefined),
+    [allProducts, recentItems]
+  );
 
   return (
     <div>

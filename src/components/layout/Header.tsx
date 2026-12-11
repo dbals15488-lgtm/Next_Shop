@@ -14,6 +14,16 @@ const settingItems = [
   { label: "1:1 상담", href: "/chat" },
 ];
 
+const navLinks = [
+  { label: "전체", href: "/products" },
+  { label: "상의", href: "/products?category=상의" },
+  { label: "하의", href: "/products?category=하의" },
+  { label: "아우터", href: "/products?category=아우터" },
+  { label: "가방", href: "/products?category=가방" },
+  { label: "액세서리", href: "/products?category=액세서리" },
+  { label: "커뮤니티", href: "/community" },
+];
+
 export default function Header() {
   const router = useRouter();
   const pathname = usePathname();
@@ -23,7 +33,11 @@ export default function Header() {
   const logout = useAuthStore((s) => s.logout);
   const cartCount = useCartStore((s) => s.getTotalCount());
   const [settingOpen, setSettingOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const settingRef = useRef<HTMLDivElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {
@@ -36,6 +50,21 @@ export default function Header() {
   }, []);
 
   if (pathname.startsWith("/admin")) return null;
+
+  function handleSearchSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!searchQuery.trim()) return;
+    router.push(`/products?q=${encodeURIComponent(searchQuery.trim())}`);
+    setSearchOpen(false);
+    setSearchQuery("");
+  }
+
+  function toggleSearch() {
+    setSearchOpen(!searchOpen);
+    if (!searchOpen) {
+      setTimeout(() => searchRef.current?.focus(), 100);
+    }
+  }
 
   async function handleLogout() {
     if (!confirm("정말 로그아웃 하시겠습니까?")) return;
@@ -55,16 +84,27 @@ export default function Header() {
         </Link>
 
         <nav className={styles.nav}>
-          <Link href="/products" className={styles.navLink}>전체</Link>
-          <Link href="/products?category=상의" className={styles.navLink}>상의</Link>
-          <Link href="/products?category=하의" className={styles.navLink}>하의</Link>
-          <Link href="/products?category=아우터" className={styles.navLink}>아우터</Link>
-          <Link href="/products?category=가방" className={styles.navLink}>가방</Link>
-          <Link href="/products?category=액세서리" className={styles.navLink}>액세서리</Link>
-          <Link href="/community" className={styles.navLink}>커뮤니티</Link>
+          {navLinks.map((item) => (
+            <Link key={item.label} href={item.href} className={styles.navLink}>{item.label}</Link>
+          ))}
         </nav>
 
+        <button
+          className={styles.hamburger}
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          aria-label="메뉴"
+        >
+          <span className={`${styles.hamburgerLine} ${mobileMenuOpen ? styles.hamburgerOpen : ""}`} />
+        </button>
+
         <div className={styles.actions}>
+          <button onClick={toggleSearch} className={styles.searchBtn} aria-label="검색">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+          </button>
+
           <button onClick={toggle} className={styles.themeToggle} aria-label="다크모드 토글">
             {isDark ? "☀️" : "🌙"}
           </button>
@@ -111,6 +151,61 @@ export default function Header() {
           )}
         </div>
       </div>
+      {searchOpen && (
+        <div className={styles.searchOverlay}>
+          <form onSubmit={handleSearchSubmit} className={styles.searchForm}>
+            <input
+              ref={searchRef}
+              className={styles.searchInput}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="상품명으로 검색..."
+            />
+            <button type="submit" className={styles.searchSubmit}>검색</button>
+            <button type="button" className={styles.searchClose} onClick={() => setSearchOpen(false)}>✕</button>
+          </form>
+        </div>
+      )}
+      {mobileMenuOpen && (
+        <div className={styles.mobileMenu}>
+          <nav className={styles.mobileNav}>
+            {navLinks.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className={styles.mobileNavLink}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          <div className={styles.mobileActions}>
+            {user ? (
+              <>
+                <Link href="/mypage" className={styles.mobileNavLink} onClick={() => setMobileMenuOpen(false)}>마이페이지</Link>
+                <Link href="/cart" className={styles.mobileNavLink} onClick={() => setMobileMenuOpen(false)}>
+                  장바구니{cartCount > 0 && ` (${cartCount})`}
+                </Link>
+                <Link href="/chat" className={styles.mobileNavLink} onClick={() => setMobileMenuOpen(false)}>1:1 상담</Link>
+                {isAdmin() && (
+                  <Link href="/admin" className={styles.mobileNavLink} onClick={() => setMobileMenuOpen(false)}>관리자 페이지</Link>
+                )}
+                <button
+                  className={styles.mobileLogout}
+                  onClick={() => { handleLogout(); setMobileMenuOpen(false); }}
+                >
+                  로그아웃
+                </button>
+              </>
+            ) : (
+              <Link href="/auth/login" className={styles.mobileLoginBtn} onClick={() => setMobileMenuOpen(false)}>
+                로그인
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
     </header>
   );
 }

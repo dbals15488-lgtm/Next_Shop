@@ -5,8 +5,23 @@ import Footer from "@/components/layout/Footer";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "NextShop | 쇼핑몰",
-  description: "Next.js 기반 풀스택 이커머스 플랫폼",
+  title: {
+    default: "NextShop | 트렌디한 온라인 쇼핑몰",
+    template: "%s | NextShop",
+  },
+  description: "NextShop에서 최신 트렌드 패션 아이템을 만나보세요. 상의, 하의, 아우터, 가방, 액세서리까지.",
+  keywords: ["쇼핑몰", "패션", "온라인쇼핑", "NextShop", "의류"],
+  openGraph: {
+    title: "NextShop | 트렌디한 온라인 쇼핑몰",
+    description: "NextShop에서 최신 트렌드 패션 아이템을 만나보세요.",
+    type: "website",
+    locale: "ko_KR",
+    siteName: "NextShop",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({

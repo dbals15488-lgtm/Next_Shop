@@ -91,6 +91,21 @@ export default function MyPage() {
     <div className={styles.container}>
       <h1 className={styles.title}>마이페이지</h1>
 
+      {/* 프로필 카드 */}
+      <div className={styles.profileCard}>
+        <div className={styles.profileAvatar}>
+          {user.name.charAt(0)}
+        </div>
+        <div className={styles.profileInfo}>
+          <p className={styles.profileName}>{user.name}</p>
+          <p className={styles.profileEmail}>{user.email}</p>
+          <p className={styles.profileDate}>가입일: {user.createdAt ? new Date(user.createdAt).toLocaleDateString("ko-KR") : "-"}</p>
+        </div>
+        <Link href="/mypage/edit" className={styles.editProfileBtn}>
+          정보 수정
+        </Link>
+      </div>
+
       {/* 탭 메뉴 */}
       <div className={styles.tabs}>
         <button

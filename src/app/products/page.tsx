@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState, useEffect } from "react";
+import { Suspense, useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { categories } from "@/lib/mockData";
 import { getProducts } from "@/lib/services/productService";
@@ -8,16 +8,35 @@ import ProductCard from "@/components/product/ProductCard";
 import type { Product } from "@/types";
 import styles from "./page.module.css";
 
+type SortType = "latest" | "priceAsc" | "priceDesc" | "name";
+
+const sortLabels: Record<SortType, string> = {
+  latest: "최신순",
+  priceAsc: "낮은 가격순",
+  priceDesc: "높은 가격순",
+  name: "이름순",
+};
+
 function ProductsList() {
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get("category") ?? "전체";
+  const queryParam = searchParams.get("q") ?? "";
+
   const [selectedCategory, setSelectedCategory] = useState(categoryParam);
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState(queryParam);
+  const [sort, setSort] = useState<SortType>("latest");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
 
   useEffect(() => {
     setSelectedCategory(categoryParam);
   }, [categoryParam]);
+
+  useEffect(() => {
+    setSearch(queryParam);
+  }, [queryParam]);
 
   useEffect(() => {
     getProducts().then((data) => {
@@ -26,15 +45,83 @@ function ProductsList() {
     });
   }, []);
 
-  const filtered =
-    selectedCategory === "전체"
-      ? products
-      : products.filter((p) => p.category === selectedCategory);
+  const filtered = useMemo(() => {
+    let result = products;
+
+    if (selectedCategory !== "전체") {
+      result = result.filter((p) => p.category === selectedCategory);
+    }
+
+    if (search.trim()) {
+      const keyword = search.trim().toLowerCase();
+      result = result.filter(
+        (p) =>
+          p.name.toLowerCase().includes(keyword) ||
+          p.description.toLowerCase().includes(keyword) ||
+          p.category.toLowerCase().includes(keyword)
+      );
+    }
+
+    const min = minPrice ? Number(minPrice) : 0;
+    const max = maxPrice ? Number(maxPrice) : Infinity;
+    if (min > 0 || max < Infinity) {
+      result = result.filter((p) => p.price >= min && p.price <= max);
+    }
+
+    switch (sort) {
+      case "priceAsc":
+        result = [...result].sort((a, b) => a.price - b.price);
+        break;
+      case "priceDesc":
+        result = [...result].sort((a, b) => b.price - a.price);
+        break;
+      case "name":
+        result = [...result].sort((a, b) => a.name.localeCompare(b.name));
+        break;
+      case "latest":
+      default:
+        result = [...result].sort(
+          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+        break;
+    }
+
+    return result;
+  }, [products, selectedCategory, search, sort, minPrice, maxPrice]);
+
+  function handleSearch(e: React.FormEvent) {
+    e.preventDefault();
+  }
+
+  function handleResetPrice() {
+    setMinPrice("");
+    setMaxPrice("");
+  }
 
   return (
     <div className={styles.container}>
       <h1 className={styles.title}>전체 상품</h1>
 
+      {/* 검색바 */}
+      <form onSubmit={handleSearch} className={styles.searchBar}>
+        <svg className={styles.searchIcon} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          className={styles.searchInput}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="상품명, 카테고리로 검색..."
+        />
+        {search && (
+          <button type="button" className={styles.searchClear} onClick={() => setSearch("")}>
+            ✕
+          </button>
+        )}
+      </form>
+
+      {/* 카테고리 필터 */}
       <div className={styles.filters}>
         {categories.map((cat) => (
           <button
@@ -47,12 +134,61 @@ function ProductsList() {
         ))}
       </div>
 
-      <p className={styles.count}>총 {filtered.length}개 상품</p>
+      {/* 정렬 + 가격 필터 */}
+      <div className={styles.toolbar}>
+        <div className={styles.sortWrap}>
+          {(Object.keys(sortLabels) as SortType[]).map((key) => (
+            <button
+              key={key}
+              className={`${styles.sortBtn} ${sort === key ? styles.sortBtnActive : ""}`}
+              onClick={() => setSort(key)}
+            >
+              {sortLabels[key]}
+            </button>
+          ))}
+        </div>
+
+        <div className={styles.priceFilter}>
+          <input
+            className={styles.priceInput}
+            type="number"
+            value={minPrice}
+            onChange={(e) => setMinPrice(e.target.value)}
+            placeholder="최소"
+            min={0}
+          />
+          <span className={styles.priceSep}>~</span>
+          <input
+            className={styles.priceInput}
+            type="number"
+            value={maxPrice}
+            onChange={(e) => setMaxPrice(e.target.value)}
+            placeholder="최대"
+            min={0}
+          />
+          <span className={styles.priceUnit}>원</span>
+          {(minPrice || maxPrice) && (
+            <button className={styles.priceReset} onClick={handleResetPrice}>초기화</button>
+          )}
+        </div>
+      </div>
+
+      <p className={styles.count}>
+        {search.trim() && <span>&quot;{search.trim()}&quot; 검색 결과 · </span>}
+        총 {filtered.length}개 상품
+      </p>
 
       {loading ? (
         <p style={{ textAlign: "center", padding: "60px 0", color: "var(--color-text-muted)" }}>
           상품을 불러오는 중...
         </p>
+      ) : filtered.length === 0 ? (
+        <div className={styles.empty}>
+          <p>검색 결과가 없습니다</p>
+          <button className={styles.resetBtn} onClick={() => { setSearch(""); setSelectedCategory("전체"); handleResetPrice(); }}>
+            전체 상품 보기
+          </button>
+        </div>
       ) : (
         <div className={styles.grid}>
           {filtered.map((product) => (
