@@ -1,28 +1,43 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import { mockProducts } from "@/lib/mockData";
+import { useState, useEffect } from "react";
+import { getProducts, deleteProduct } from "@/lib/services/productService";
+import type { Product } from "@/types";
 import styles from "../page.module.css";
 
 export default function AdminProductsPage() {
+  const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
 
-  const filtered = mockProducts.filter((p) =>
+  useEffect(() => {
+    getProducts().then((data) => {
+      setProducts(data);
+      setLoading(false);
+    });
+  }, []);
+
+  async function handleDelete(id: string, name: string) {
+    if (!confirm(`"${name}" 상품을 삭제하시겠습니까?`)) return;
+    await deleteProduct(id);
+    setProducts((prev) => prev.filter((p) => p.id !== id));
+  }
+
+  const filtered = products.filter((p) =>
     p.name.toLowerCase().includes(search.toLowerCase())
   );
+
+  if (loading) {
+    return (
+      <div className={styles.container}>
+        <p style={{ textAlign: "center", padding: "60px 0", color: "#999" }}>로딩 중...</p>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.container}>
       <h1 className={styles.title}>상품 관리</h1>
-
-      <div className={styles.nav}>
-        <Link href="/admin" className={styles.navLink}>대시보드</Link>
-        <Link href="/admin/products" className={`${styles.navLink} ${styles.navLinkActive}`}>상품 관리</Link>
-        <Link href="/admin/orders" className={styles.navLink}>주문 관리</Link>
-        <Link href="/admin/coupons" className={styles.navLink}>쿠폰 관리</Link>
-        <Link href="/admin/posts" className={styles.navLink}>게시판 관리</Link>
-      </div>
 
       <div className={styles.toolbar}>
         <input
@@ -31,14 +46,12 @@ export default function AdminProductsPage() {
           onChange={(e) => setSearch(e.target.value)}
           placeholder="상품명 검색..."
         />
-        <button className={styles.primaryButton}>+ 상품 등록</button>
       </div>
 
       <div className={styles.tableWrapper}>
         <table className={styles.table}>
           <thead>
             <tr>
-              <th>ID</th>
               <th>상품명</th>
               <th>카테고리</th>
               <th>가격</th>
@@ -49,15 +62,14 @@ export default function AdminProductsPage() {
           <tbody>
             {filtered.map((product) => (
               <tr key={product.id}>
-                <td>{product.id}</td>
                 <td>{product.name}</td>
                 <td>{product.category}</td>
                 <td>{product.price.toLocaleString()}원</td>
                 <td>{product.options.length}개</td>
                 <td>
-                  <button className={styles.actionButton}>수정</button>
-                  {" "}
-                  <button className={styles.actionButton}>삭제</button>
+                  <button className={styles.actionButton} onClick={() => handleDelete(product.id, product.name)} style={{ color: "var(--color-error)" }}>
+                    삭제
+                  </button>
                 </td>
               </tr>
             ))}

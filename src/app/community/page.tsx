@@ -1,35 +1,42 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { getPosts } from "@/lib/services/postService";
 import { seedPosts } from "@/lib/seed";
+import { useAuthStore } from "@/store/useAuthStore";
 import type { Post, PostCategory } from "@/types";
 import styles from "./page.module.css";
 
 const categoryLabels: Record<PostCategory, string> = {
   notice: "공지",
-  review: "리뷰",
   qna: "Q&A",
 };
 
 const badgeStyles: Record<PostCategory, string> = {
   notice: styles.badgeNotice,
-  review: styles.badgeReview,
   qna: styles.badgeQna,
 };
 
 type FilterType = "all" | PostCategory;
 
+function maskName(name: string): string {
+  if (name.length <= 2) return name[0] + "***";
+  return name.slice(0, 2) + "***";
+}
+
 export default function CommunityPage() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<FilterType>("all");
+  const user = useAuthStore((s) => s.user);
+  const isAdmin = useAuthStore((s) => s.isAdmin);
 
   useEffect(() => {
     async function load() {
       await seedPosts();
       const data = await getPosts();
-      setPosts(data);
+      setPosts(data.filter((p) => p.category === "notice" || p.category === "qna"));
       setLoading(false);
     }
     load();
@@ -47,12 +54,21 @@ export default function CommunityPage() {
     ? posts
     : posts.filter((p) => p.category === filter);
 
+  const canWrite = user && (isAdmin() || true);
+
   return (
     <div className={styles.container}>
-      <h1 className={styles.title}>커뮤니티</h1>
+      <div className={styles.header}>
+        <h1 className={styles.title}>커뮤니티</h1>
+        {canWrite && (
+          <Link href="/community/write" className={styles.writeButton}>
+            글쓰기
+          </Link>
+        )}
+      </div>
 
       <div className={styles.tabs}>
-        {(["all", "notice", "review", "qna"] as FilterType[]).map((f) => (
+        {(["all", "notice", "qna"] as FilterType[]).map((f) => (
           <button
             key={f}
             className={`${styles.tab} ${filter === f ? styles.tabActive : ""}`}
@@ -68,16 +84,18 @@ export default function CommunityPage() {
           <div className={styles.emptyState}>게시글이 없습니다</div>
         ) : (
           filtered.map((post) => (
-            <div key={post.id} className={styles.postItem}>
-              <span className={`${styles.postBadge} ${badgeStyles[post.category]}`}>
-                {categoryLabels[post.category]}
+            <Link key={post.id} href={`/community/${post.id}`} className={styles.postItem}>
+              <span className={`${styles.postBadge} ${badgeStyles[post.category] || ""}`}>
+                {categoryLabels[post.category] || post.category}
               </span>
               <div className={styles.postInfo}>
                 <div className={styles.postTitle}>{post.title}</div>
-                <div className={styles.postMeta}>{post.authorName} · {post.createdAt}</div>
+                <div className={styles.postMeta}>
+                  {post.category === "notice" ? post.authorName : maskName(post.authorName)} · {post.createdAt}
+                </div>
               </div>
-              <span className={styles.postViews}>👁 {post.views}</span>
-            </div>
+              <span className={styles.postViews}>조회 {post.views}</span>
+            </Link>
           ))
         )}
       </div>

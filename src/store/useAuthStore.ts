@@ -8,11 +8,13 @@ import {
   type User as FirebaseUser,
 } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { ADMIN_EMAILS } from "@/lib/constants";
 import type { User } from "@/types";
 
 interface AuthState {
   user: User | null;
   isLoading: boolean;
+  isAdmin: () => boolean;
   setUser: (user: User | null) => void;
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string, name: string) => Promise<void>;
@@ -20,18 +22,21 @@ interface AuthState {
 }
 
 function firebaseUserToUser(fbUser: FirebaseUser): User {
+  const email = fbUser.email ?? "";
   return {
     uid: fbUser.uid,
-    email: fbUser.email ?? "",
+    email,
     name: fbUser.displayName ?? "사용자",
-    role: "buyer",
+    role: ADMIN_EMAILS.includes(email) ? "admin" : "buyer",
     createdAt: fbUser.metadata.creationTime ?? "",
   };
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   isLoading: true,
+
+  isAdmin: () => get().user?.role === "admin",
 
   setUser: (user) => set({ user, isLoading: false }),
 

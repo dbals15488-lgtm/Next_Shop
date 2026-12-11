@@ -106,7 +106,7 @@ export default function Home() {
         <section className={styles.section} style={{ paddingTop: 0 }}>
           <CarouselSection
             title="최근 본 상품"
-            linkHref="/products"
+            linkHref="/recent"
             items={recentProducts.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}

@@ -3,15 +3,27 @@
 import { Suspense, useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { getProductById } from "@/lib/services/productService";
+import { getOrdersByUser } from "@/lib/services/orderService";
+import { getReviewsByProduct, addReview, deleteReview, hasUserReviewed } from "@/lib/services/reviewService";
+import { useAuthStore } from "@/store/useAuthStore";
 import { useCartStore } from "@/store/useCartStore";
 import { useRecentStore } from "@/store/useRecentStore";
 import type { Product, ProductOption, SubOption, Review } from "@/types";
 import styles from "./page.module.css";
 
+function maskName(name: string): string {
+  if (name.length <= 2) return name[0] + "***";
+  return name.slice(0, 2) + "***";
+}
+
 function ProductDetail() {
   const params = useParams();
   const router = useRouter();
   const productId = params.id as string;
+
+  const user = useAuthStore((s) => s.user);
+  const addItem = useCartStore((s) => s.addItem);
+  const addRecent = useRecentStore((s) => s.addItem);
 
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
@@ -19,18 +31,41 @@ function ProductDetail() {
   const [selectedSub, setSelectedSub] = useState<SubOption | null>(null);
   const [quantity, setQuantity] = useState(1);
 
-  const addItem = useCartStore((state) => state.addItem);
-  const addRecent = useRecentStore((state) => state.addItem);
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [hasPurchased, setHasPurchased] = useState(false);
+  const [alreadyReviewed, setAlreadyReviewed] = useState(false);
+  const [showReviewForm, setShowReviewForm] = useState(false);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewContent, setReviewContent] = useState("");
+  const [submittingReview, setSubmittingReview] = useState(false);
 
   useEffect(() => {
-    getProductById(productId).then((data) => {
+    async function load() {
+      const data = await getProductById(productId);
       setProduct(data);
       setLoading(false);
       if (data) {
         addRecent({ productId: data.id, productName: data.name, thumbnail: data.thumbnail, price: data.price, category: data.category });
       }
-    });
+      const reviewData = await getReviewsByProduct(productId);
+      setReviews(reviewData);
+    }
+    load();
   }, [productId]);
+
+  useEffect(() => {
+    async function checkPurchase() {
+      if (!user) return;
+      const orders = await getOrdersByUser(user.uid);
+      const purchased = orders.some(
+        (o) => (o.status === "delivered" || o.status === "confirmed") && o.items.some((item) => item.productId === productId)
+      );
+      setHasPurchased(purchased);
+      const reviewed = await hasUserReviewed(productId, user.uid);
+      setAlreadyReviewed(reviewed);
+    }
+    checkPurchase();
+  }, [user, productId]);
 
   if (loading) {
     return <div className={styles.container}><p>로딩 중...</p></div>;
@@ -61,7 +96,6 @@ function ProductDetail() {
 
   function handleAddToCart() {
     if (!selectedOption || !selectedSub || !product) return;
-
     addItem({
       productId: product.id,
       productName: product.name,
@@ -73,7 +107,6 @@ function ProductDetail() {
       price: product.price + selectedSub.price,
       quantity,
     });
-
     alert("장바구니에 담았습니다!");
   }
 
@@ -83,16 +116,37 @@ function ProductDetail() {
     router.push("/cart");
   }
 
-  const mockReviews: Review[] = [
-    { id: "r1", userId: "u1", userName: "김민수", productId: productId, rating: 5, content: "색감도 좋고 따뜻해요! 강추합니다.", createdAt: "2026-12-05" },
-    { id: "r2", userId: "u2", userName: "이지은", productId: productId, rating: 4, content: "핏이 예쁘네요. 한 사이즈 업 추천!", createdAt: "2026-12-03" },
-  ];
+  async function handleSubmitReview() {
+    if (!user || !reviewContent.trim()) return;
+    setSubmittingReview(true);
+    const now = new Date().toISOString().slice(0, 10);
+    const newId = await addReview({
+      userId: user.uid,
+      userName: user.email?.split("@")[0] || "익명",
+      productId,
+      rating: reviewRating,
+      content: reviewContent.trim(),
+      createdAt: now,
+    });
+    setReviews((prev) => [
+      { id: newId, userId: user.uid, userName: user.email?.split("@")[0] || "익명", productId, rating: reviewRating, content: reviewContent.trim(), createdAt: now },
+      ...prev,
+    ]);
+    setAlreadyReviewed(true);
+    setShowReviewForm(false);
+    setReviewContent("");
+    setSubmittingReview(false);
+  }
+
+  async function handleDeleteReview(reviewId: string) {
+    if (!confirm("리뷰를 삭제하시겠습니까?")) return;
+    await deleteReview(reviewId);
+    setReviews((prev) => prev.filter((r) => r.id !== reviewId));
+    setAlreadyReviewed(false);
+  }
 
   const isReady = selectedOption !== null && selectedSub !== null;
-
-  function formatPrice(price: number): string {
-    return price.toLocaleString() + "원";
-  }
+  const avgRating = reviews.length > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : 0;
 
   return (
     <div className={styles.container}>
@@ -104,7 +158,14 @@ function ProductDetail() {
         <div className={styles.infoSection}>
           <p className={styles.category}>{product.category}</p>
           <h1 className={styles.name}>{product.name}</h1>
-          <p className={styles.price}>{formatPrice(product.price)}</p>
+          <p className={styles.price}>{product.price.toLocaleString()}원</p>
+
+          {reviews.length > 0 && (
+            <div className={styles.ratingRow}>
+              <span className={styles.reviewRating}>{"★".repeat(Math.round(avgRating))}{"☆".repeat(5 - Math.round(avgRating))}</span>
+              <span className={styles.ratingText}>{avgRating.toFixed(1)} ({reviews.length}개 리뷰)</span>
+            </div>
+          )}
 
           <div className={styles.optionGroup}>
             <p className={styles.optionLabel}>색상</p>
@@ -136,11 +197,10 @@ function ProductDetail() {
                   </button>
                 ))}
               </div>
-
               {selectedSub && (
                 <p className={`${styles.stockInfo} ${selectedSub.stock <= 5 ? styles.stockLow : ""}`}>
                   {selectedSub.stock <= 5
-                    ? `⚠️ 남은 수량: ${selectedSub.stock}개`
+                    ? `남은 수량: ${selectedSub.stock}개`
                     : `남은 수량: ${selectedSub.stock}개`}
                 </p>
               )}
@@ -171,18 +231,73 @@ function ProductDetail() {
         <p className={styles.descText}>{product.description}</p>
       </div>
 
+      {/* 리뷰 섹션 */}
       <div className={styles.reviewSection}>
-        <h2 className={styles.descTitle}>리뷰 ({mockReviews.length})</h2>
-        {mockReviews.map((review) => (
-          <div key={review.id} className={styles.reviewCard}>
-            <div className={styles.reviewHeader}>
-              <span className={styles.reviewAuthor}>{review.userName}</span>
-              <span className={styles.reviewRating}>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</span>
-              <span className={styles.reviewDate}>{review.createdAt}</span>
+        <div className={styles.reviewSectionHeader}>
+          <h2 className={styles.descTitle}>리뷰 ({reviews.length})</h2>
+          {user && hasPurchased && !alreadyReviewed && (
+            <button className={styles.writeReviewBtn} onClick={() => setShowReviewForm(!showReviewForm)}>
+              {showReviewForm ? "취소" : "리뷰 작성"}
+            </button>
+          )}
+        </div>
+
+        {!user && (
+          <p className={styles.reviewNotice}>리뷰를 작성하려면 로그인 후 해당 상품을 구매해주세요.</p>
+        )}
+        {user && !hasPurchased && reviews.length === 0 && (
+          <p className={styles.reviewNotice}>구매 확정된 상품에 대해서만 리뷰를 작성할 수 있습니다.</p>
+        )}
+
+        {showReviewForm && (
+          <div className={styles.reviewFormCard}>
+            <div className={styles.starSelect}>
+              <span className={styles.optionLabel}>별점</span>
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  className={`${styles.starBtn} ${star <= reviewRating ? styles.starActive : ""}`}
+                  onClick={() => setReviewRating(star)}
+                  type="button"
+                >
+                  ★
+                </button>
+              ))}
             </div>
-            <p className={styles.reviewContent}>{review.content}</p>
+            <textarea
+              className={styles.reviewTextarea}
+              value={reviewContent}
+              onChange={(e) => setReviewContent(e.target.value)}
+              placeholder="상품에 대한 솔직한 리뷰를 작성해주세요"
+              rows={4}
+            />
+            <button
+              className={styles.submitReviewBtn}
+              onClick={handleSubmitReview}
+              disabled={submittingReview || !reviewContent.trim()}
+            >
+              {submittingReview ? "등록 중..." : "리뷰 등록"}
+            </button>
           </div>
-        ))}
+        )}
+
+        {reviews.length === 0 && !showReviewForm ? (
+          <p className={styles.emptyReview}>아직 리뷰가 없습니다</p>
+        ) : (
+          reviews.map((review) => (
+            <div key={review.id} className={styles.reviewCard}>
+              <div className={styles.reviewHeader}>
+                <span className={styles.reviewAuthor}>{maskName(review.userName)}</span>
+                <span className={styles.reviewRating}>{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}</span>
+                <span className={styles.reviewDate}>{review.createdAt}</span>
+                {user?.uid === review.userId && (
+                  <button className={styles.reviewDeleteBtn} onClick={() => handleDeleteReview(review.id)}>삭제</button>
+                )}
+              </div>
+              <p className={styles.reviewContent}>{review.content}</p>
+            </div>
+          ))
+        )}
       </div>
     </div>
   );

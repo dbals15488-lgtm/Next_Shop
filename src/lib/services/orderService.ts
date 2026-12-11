@@ -14,13 +14,10 @@ import type { Order, OrderStatus } from "@/types";
 const COLLECTION = "orders";
 
 export async function getOrdersByUser(userId: string): Promise<Order[]> {
-  const q = query(
-    collection(db, COLLECTION),
-    where("userId", "==", userId),
-    orderBy("createdAt", "desc")
-  );
+  const q = query(collection(db, COLLECTION), where("userId", "==", userId));
   const snapshot = await getDocs(q);
-  return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }) as Order);
+  const orders = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }) as Order);
+  return orders.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
 export async function getAllOrders(): Promise<Order[]> {

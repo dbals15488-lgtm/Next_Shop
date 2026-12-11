@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { Suspense, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { categories } from "@/lib/mockData";
 import { getProducts } from "@/lib/services/productService";
@@ -8,7 +8,7 @@ import ProductCard from "@/components/product/ProductCard";
 import type { Product } from "@/types";
 import styles from "./page.module.css";
 
-export default function ProductsPage() {
+function ProductsList() {
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get("category") ?? "전체";
   const [selectedCategory, setSelectedCategory] = useState(categoryParam);
@@ -61,5 +61,13 @@ export default function ProductsPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function ProductsPage() {
+  return (
+    <Suspense fallback={<div className={styles.container}><p style={{ textAlign: "center", padding: "60px 0", color: "var(--color-text-muted)" }}>상품을 불러오는 중...</p></div>}>
+      <ProductsList />
+    </Suspense>
   );
 }

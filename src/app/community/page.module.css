@@ -4,11 +4,33 @@
   padding: 48px 24px;
 }
 
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
 .title {
   font-size: 28px;
   font-weight: 700;
   color: var(--color-text);
-  margin-bottom: 32px;
+}
+
+.writeButton {
+  padding: 10px 24px;
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: opacity 0.2s;
+}
+
+.writeButton:hover {
+  opacity: 0.9;
 }
 
 .tabs {
@@ -73,11 +95,6 @@
 .badgeNotice {
   background: #dbeafe;
   color: #1d4ed8;
-}
-
-.badgeReview {
-  background: #dcfce7;
-  color: #166534;
 }
 
 .badgeQna {

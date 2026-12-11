@@ -87,10 +87,22 @@
   margin-bottom: 8px;
 }
 
+.zipInput {
+  max-width: 140px;
+  background: var(--color-surface);
+  cursor: default;
+}
+
+.addressInput {
+  background: var(--color-surface);
+  cursor: default;
+}
+
 .addressBtn {
   padding: 12px 20px;
-  background: var(--color-accent);
+  background: var(--color-primary, var(--color-accent));
   color: #fff;
+  border: none;
   border-radius: 8px;
   font-size: 14px;
   font-weight: 600;

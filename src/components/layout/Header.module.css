@@ -34,19 +34,17 @@
 .nav {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
 }
 
 .navLink {
-  padding: 10px 20px;
-  font-size: 15px;
-  font-weight: 700;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--color-text);
   border-radius: 8px;
   transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  gap: 4px;
+  white-space: nowrap;
 }
 
 .navLink:hover {
@@ -54,13 +52,15 @@
   background: var(--color-primary-light);
 }
 
-.navArrow {
-  font-size: 11px;
-  opacity: 0.5;
-  margin-top: 1px;
+.navDivider {
+  width: 1px;
+  height: 20px;
+  background: var(--color-border);
+  margin: 0 6px;
+  flex-shrink: 0;
 }
 
-/* ── 드롭다운 ── */
+/* ── 드롭다운 (설정) ── */
 .dropdownWrap {
   position: relative;
 }
@@ -68,35 +68,22 @@
 .dropdown {
   position: absolute;
   top: 100%;
-  left: 0;
-  margin-top: 4px;
-  min-width: 160px;
+  left: 50%;
+  translate: -50% 0;
+  padding-top: 10px;
+  min-width: 150px;
+  z-index: 200;
+}
+
+.dropdownMenu {
   background: var(--color-bg);
   border: 1px solid var(--color-border);
   border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
   padding: 6px;
-  z-index: 200;
-  animation: dropIn 0.15s ease-out;
 }
 
-.dropdownRight {
-  left: auto;
-  right: 0;
-}
-
-@keyframes dropIn {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-:global(html.dark) .dropdown {
+:global(html.dark) .dropdownMenu {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
@@ -141,22 +128,41 @@
   border-color: var(--color-primary);
 }
 
-.myMenuBtn {
-  padding: 10px 18px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--color-text);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+.settingBtn {
+  position: relative;
+  width: 40px;
+  height: 40px;
   border-radius: 10px;
+  border: 1px solid var(--color-border);
   display: flex;
   align-items: center;
-  gap: 4px;
+  justify-content: center;
   transition: all 0.2s;
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
   cursor: pointer;
 }
 
-.myMenuBtn:hover {
+.cartBadge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  background: #ff4757;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.settingBtn:hover {
+  background: var(--color-surface);
   border-color: var(--color-primary);
   color: var(--color-primary);
 }
@@ -189,11 +195,6 @@
 
   .logo {
     font-size: 20px;
-  }
-
-  .myMenuBtn {
-    padding: 8px 12px;
-    font-size: 13px;
   }
 
   .loginButton {

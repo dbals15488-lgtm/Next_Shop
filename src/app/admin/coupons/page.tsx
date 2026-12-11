@@ -1,35 +1,74 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import type { Coupon } from "@/types";
+import { useState, useEffect } from "react";
+import { getCoupons, addCoupon, updateCoupon, deleteCoupon } from "@/lib/services/couponService";
+import type { Coupon, CouponType } from "@/types";
 import styles from "../page.module.css";
 
-const mockCoupons: Coupon[] = [
-  { id: "cpn1", code: "WELCOME10", type: "percent", value: 10, minOrderAmount: 30000, expiresAt: "2027-01-31", isActive: true },
-  { id: "cpn2", code: "WINTER5000", type: "fixed", value: 5000, minOrderAmount: 50000, expiresAt: "2027-02-28", isActive: true },
-  { id: "cpn3", code: "NEWYEAR15", type: "percent", value: 15, minOrderAmount: 40000, expiresAt: "2026-12-31", isActive: false },
-];
-
 export default function AdminCouponsPage() {
+  const [coupons, setCoupons] = useState<Coupon[]>([]);
+  const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
-  const [form, setForm] = useState({ code: "", type: "percent", value: "", minOrderAmount: "", expiresAt: "" });
+  const [form, setForm] = useState({ code: "", type: "percent" as CouponType, value: "", minOrderAmount: "", expiresAt: "" });
+
+  useEffect(() => {
+    getCoupons().then((data) => {
+      setCoupons(data);
+      setLoading(false);
+    });
+  }, []);
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
     setForm({ ...form, [e.target.name]: e.target.value });
   }
 
+  async function handleSubmit() {
+    if (!form.code || !form.value || !form.minOrderAmount || !form.expiresAt) {
+      alert("모든 항목을 입력해주세요.");
+      return;
+    }
+
+    const newId = await addCoupon({
+      code: form.code.toUpperCase(),
+      type: form.type,
+      value: Number(form.value),
+      minOrderAmount: Number(form.minOrderAmount),
+      expiresAt: form.expiresAt,
+      isActive: true,
+    });
+
+    setCoupons((prev) => [
+      ...prev,
+      { id: newId, code: form.code.toUpperCase(), type: form.type, value: Number(form.value), minOrderAmount: Number(form.minOrderAmount), expiresAt: form.expiresAt, isActive: true },
+    ]);
+    setForm({ code: "", type: "percent", value: "", minOrderAmount: "", expiresAt: "" });
+    setShowForm(false);
+  }
+
+  async function handleToggle(coupon: Coupon) {
+    await updateCoupon(coupon.id, { isActive: !coupon.isActive });
+    setCoupons((prev) =>
+      prev.map((c) => (c.id === coupon.id ? { ...c, isActive: !c.isActive } : c))
+    );
+  }
+
+  async function handleDelete(id: string, code: string) {
+    if (!confirm(`"${code}" 쿠폰을 삭제하시겠습니까?`)) return;
+    await deleteCoupon(id);
+    setCoupons((prev) => prev.filter((c) => c.id !== id));
+  }
+
+  if (loading) {
+    return (
+      <div className={styles.container}>
+        <p style={{ textAlign: "center", padding: "60px 0", color: "#999" }}>로딩 중...</p>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.container}>
       <h1 className={styles.title}>쿠폰 관리</h1>
-
-      <div className={styles.nav}>
-        <Link href="/admin" className={styles.navLink}>대시보드</Link>
-        <Link href="/admin/products" className={styles.navLink}>상품 관리</Link>
-        <Link href="/admin/orders" className={styles.navLink}>주문 관리</Link>
-        <Link href="/admin/coupons" className={`${styles.navLink} ${styles.navLinkActive}`}>쿠폰 관리</Link>
-        <Link href="/admin/posts" className={styles.navLink}>게시판 관리</Link>
-      </div>
 
       <div className={styles.toolbar}>
         <div />
@@ -65,47 +104,55 @@ export default function AdminCouponsPage() {
               <label className={styles.formLabel}>만료일</label>
               <input className={styles.formInput} name="expiresAt" value={form.expiresAt} onChange={handleChange} type="date" />
             </div>
-            <button className={styles.primaryButton}>발행하기</button>
+            <button className={styles.primaryButton} onClick={handleSubmit}>발행하기</button>
           </div>
         </div>
       )}
 
-      <div className={styles.tableWrapper}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>코드</th>
-              <th>유형</th>
-              <th>할인</th>
-              <th>최소 주문</th>
-              <th>만료일</th>
-              <th>상태</th>
-              <th>관리</th>
-            </tr>
-          </thead>
-          <tbody>
-            {mockCoupons.map((coupon) => (
-              <tr key={coupon.id}>
-                <td style={{ fontWeight: 600 }}>{coupon.code}</td>
-                <td>{coupon.type === "percent" ? "퍼센트" : "정액"}</td>
-                <td>{coupon.type === "percent" ? `${coupon.value}%` : `${coupon.value.toLocaleString()}원`}</td>
-                <td>{coupon.minOrderAmount.toLocaleString()}원</td>
-                <td>{coupon.expiresAt}</td>
-                <td>
-                  <span className={`${styles.badge} ${coupon.isActive ? styles.badgeDelivered : styles.badgeCancelled}`}>
-                    {coupon.isActive ? "활성" : "비활성"}
-                  </span>
-                </td>
-                <td>
-                  <button className={styles.actionButton}>
-                    {coupon.isActive ? "비활성화" : "활성화"}
-                  </button>
-                </td>
+      {coupons.length === 0 ? (
+        <p style={{ textAlign: "center", padding: "40px 0", color: "#999" }}>등록된 쿠폰이 없습니다</p>
+      ) : (
+        <div className={styles.tableWrapper}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>코드</th>
+                <th>유형</th>
+                <th>할인</th>
+                <th>최소 주문</th>
+                <th>만료일</th>
+                <th>상태</th>
+                <th>관리</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {coupons.map((coupon) => (
+                <tr key={coupon.id}>
+                  <td style={{ fontWeight: 600 }}>{coupon.code}</td>
+                  <td>{coupon.type === "percent" ? "퍼센트" : "정액"}</td>
+                  <td>{coupon.type === "percent" ? `${coupon.value}%` : `${coupon.value.toLocaleString()}원`}</td>
+                  <td>{coupon.minOrderAmount.toLocaleString()}원</td>
+                  <td>{coupon.expiresAt}</td>
+                  <td>
+                    <span className={`${styles.badge} ${coupon.isActive ? styles.badgeDelivered : styles.badgeCancelled}`}>
+                      {coupon.isActive ? "활성" : "비활성"}
+                    </span>
+                  </td>
+                  <td>
+                    <button className={styles.actionButton} onClick={() => handleToggle(coupon)}>
+                      {coupon.isActive ? "비활성화" : "활성화"}
+                    </button>
+                    {" "}
+                    <button className={styles.actionButton} onClick={() => handleDelete(coupon.id, coupon.code)} style={{ color: "var(--color-error)" }}>
+                      삭제
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

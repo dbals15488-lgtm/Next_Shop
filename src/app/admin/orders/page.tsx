@@ -1,27 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import Link from "next/link";
-import type { OrderStatus } from "@/types";
+import { useState, useEffect } from "react";
+import { getAllOrders, updateOrderStatus } from "@/lib/services/orderService";
+import type { Order, OrderStatus } from "@/types";
 import styles from "../page.module.css";
-
-type MockOrder = {
-  id: string;
-  customer: string;
-  product: string;
-  price: string;
-  status: OrderStatus;
-  date: string;
-};
-
-const mockOrders: MockOrder[] = [
-  { id: "ORD-012", customer: "김민수", product: "오버핏 니트 가디건", price: "45,000원", status: "pending", date: "2026-12-10" },
-  { id: "ORD-011", customer: "이지은", product: "베이직 라운드 티셔츠 외 1건", price: "63,000원", status: "shipping", date: "2026-12-09" },
-  { id: "ORD-010", customer: "박서준", product: "레더 토트백", price: "68,000원", status: "delivered", date: "2026-12-08" },
-  { id: "ORD-009", customer: "최유진", product: "슬림핏 데님 팬츠", price: "52,000원", status: "cancelled", date: "2026-12-07" },
-  { id: "ORD-008", customer: "정하은", product: "캐시미어 머플러", price: "38,000원", status: "preparing", date: "2026-12-07" },
-  { id: "ORD-007", customer: "한소희", product: "오버핏 니트 가디건", price: "45,000원", status: "delivered", date: "2026-12-06" },
-];
 
 const statusLabels: Record<OrderStatus, string> = {
   pending: "주문 확인",
@@ -48,30 +30,46 @@ const statusStyles: Record<string, string> = {
 type FilterType = "all" | "pending" | "shipping" | "delivered" | "cancelled";
 
 export default function AdminOrdersPage() {
+  const [orders, setOrders] = useState<Order[]>([]);
   const [filter, setFilter] = useState<FilterType>("all");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    getAllOrders().then((data) => {
+      setOrders(data);
+      setLoading(false);
+    });
+  }, []);
+
+  async function handleStatusChange(orderId: string, newStatus: OrderStatus) {
+    await updateOrderStatus(orderId, newStatus);
+    setOrders((prev) =>
+      prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
+    );
+  }
 
   const filtered = filter === "all"
-    ? mockOrders
-    : mockOrders.filter((o) => o.status === filter);
+    ? orders
+    : orders.filter((o) => o.status === filter);
+
+  if (loading) {
+    return (
+      <div className={styles.container}>
+        <p style={{ textAlign: "center", padding: "60px 0", color: "#999" }}>로딩 중...</p>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.container}>
       <h1 className={styles.title}>주문 관리</h1>
-
-      <div className={styles.nav}>
-        <Link href="/admin" className={styles.navLink}>대시보드</Link>
-        <Link href="/admin/products" className={styles.navLink}>상품 관리</Link>
-        <Link href="/admin/orders" className={`${styles.navLink} ${styles.navLinkActive}`}>주문 관리</Link>
-        <Link href="/admin/coupons" className={styles.navLink}>쿠폰 관리</Link>
-        <Link href="/admin/posts" className={styles.navLink}>게시판 관리</Link>
-      </div>
 
       <div className={styles.toolbar}>
         <div style={{ display: "flex", gap: "0.5rem" }}>
           {(["all", "pending", "shipping", "delivered", "cancelled"] as FilterType[]).map((f) => (
             <button
               key={f}
-              className={`${styles.actionButton} ${filter === f ? styles.navLinkActive : ""}`}
+              className={styles.actionButton}
               onClick={() => setFilter(f)}
               style={filter === f ? { background: "var(--color-primary)", color: "#fff", borderColor: "var(--color-primary)" } : {}}
             >
@@ -81,47 +79,54 @@ export default function AdminOrdersPage() {
         </div>
       </div>
 
-      <div className={styles.tableWrapper}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>주문번호</th>
-              <th>일자</th>
-              <th>고객</th>
-              <th>상품</th>
-              <th>금액</th>
-              <th>상태</th>
-              <th>관리</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.map((order) => (
-              <tr key={order.id}>
-                <td>{order.id}</td>
-                <td>{order.date}</td>
-                <td>{order.customer}</td>
-                <td>{order.product}</td>
-                <td>{order.price}</td>
-                <td>
-                  <span className={`${styles.badge} ${statusStyles[order.status] || ""}`}>
-                    {statusLabels[order.status]}
-                  </span>
-                </td>
-                <td>
-                  <select className={styles.formSelect} defaultValue={order.status} style={{ padding: "0.3rem 0.5rem", fontSize: "0.8rem" }}>
-                    <option value="pending">주문 확인</option>
-                    <option value="confirmed">주문 확정</option>
-                    <option value="preparing">준비 중</option>
-                    <option value="shipping">배송 중</option>
-                    <option value="delivered">배송 완료</option>
-                    <option value="cancelled">취소됨</option>
-                  </select>
-                </td>
+      {filtered.length === 0 ? (
+        <p style={{ textAlign: "center", padding: "40px 0", color: "#999" }}>주문이 없습니다</p>
+      ) : (
+        <div className={styles.tableWrapper}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th>주문번호</th>
+                <th>일자</th>
+                <th>상품</th>
+                <th>금액</th>
+                <th>상태</th>
+                <th>변경</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {filtered.map((order) => (
+                <tr key={order.id}>
+                  <td>{order.id.slice(0, 12)}</td>
+                  <td>{order.createdAt.slice(0, 10)}</td>
+                  <td>{order.items[0]?.productName}{order.items.length > 1 && ` 외 ${order.items.length - 1}건`}</td>
+                  <td>{order.finalPrice.toLocaleString()}원</td>
+                  <td>
+                    <span className={`${styles.badge} ${statusStyles[order.status] || ""}`}>
+                      {statusLabels[order.status]}
+                    </span>
+                  </td>
+                  <td>
+                    <select
+                      className={styles.formSelect}
+                      value={order.status}
+                      onChange={(e) => handleStatusChange(order.id, e.target.value as OrderStatus)}
+                      style={{ padding: "0.3rem 0.5rem", fontSize: "0.8rem" }}
+                    >
+                      <option value="pending">주문 확인</option>
+                      <option value="confirmed">주문 확정</option>
+                      <option value="preparing">준비 중</option>
+                      <option value="shipping">배송 중</option>
+                      <option value="delivered">배송 완료</option>
+                      <option value="cancelled">취소됨</option>
+                    </select>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 }

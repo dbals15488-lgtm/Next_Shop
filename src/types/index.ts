@@ -130,7 +130,7 @@ export interface Review {
 }
 
 // ── 게시물 ──
-export type PostCategory = "notice" | "review" | "qna";
+export type PostCategory = "notice" | "qna";
 
 export interface Post {
   id: string;

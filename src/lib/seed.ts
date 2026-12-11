@@ -21,8 +21,8 @@ export async function seedPosts() {
   const posts = [
     { title: "겨울 세일 안내 — 전 상품 10% 할인!", content: "12월 한 달간 전 상품 10% 할인 이벤트를 진행합니다.", category: "notice", authorId: "admin", authorName: "관리자", views: 234, createdAt: "2026-12-01", updatedAt: "2026-12-01" },
     { title: "대설 지역 배송 지연 안내", content: "대설로 인해 일부 지역 배송이 지연될 수 있습니다.", category: "notice", authorId: "admin", authorName: "관리자", views: 156, createdAt: "2026-12-05", updatedAt: "2026-12-05" },
-    { title: "오버핏 니트 가디건 색감 너무 좋아요!", content: "실물이 사진보다 더 예뻐요. 강추합니다!", category: "review", authorId: "user1", authorName: "김민수", views: 42, createdAt: "2026-12-08", updatedAt: "2026-12-08" },
-    { title: "레더 토트백 실물 후기", content: "가죽 질감이 고급스럽고 수납공간이 넉넉합니다.", category: "review", authorId: "user2", authorName: "박서준", views: 89, createdAt: "2026-12-07", updatedAt: "2026-12-07" },
+    { title: "배송비 무료 기준이 어떻게 되나요?", content: "일정 금액 이상이면 무료 배송인지 궁금합니다.", category: "qna", authorId: "user1", authorName: "김민수", views: 42, createdAt: "2026-12-08", updatedAt: "2026-12-08" },
+    { title: "선물 포장 가능한가요?", content: "선물용으로 구매하려는데 포장 서비스가 있는지 알고 싶습니다.", category: "qna", authorId: "user2", authorName: "박서준", views: 89, createdAt: "2026-12-07", updatedAt: "2026-12-07" },
     { title: "사이즈 문의 — M이랑 L 차이가 많이 나나요?", content: "니트 가디건 M이랑 L 중에 고민이에요.", category: "qna", authorId: "user3", authorName: "이지은", views: 18, createdAt: "2026-12-09", updatedAt: "2026-12-09" },
     { title: "교환 접수 했는데 언제 처리되나요?", content: "12월 8일에 교환 접수했는데 아직 연락이 없어요.", category: "qna", authorId: "user4", authorName: "최유진", views: 7, createdAt: "2026-12-10", updatedAt: "2026-12-10" },
   ];

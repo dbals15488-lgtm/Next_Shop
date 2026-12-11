@@ -64,7 +64,12 @@ export default function CartPage() {
 
               {/* 상품 정보 */}
               <div className={styles.itemInfo}>
-                <p className={styles.itemName}>{item.productName}</p>
+                <div className={styles.itemNameRow}>
+                  <p className={styles.itemName}>{item.productName}</p>
+                  <Link href={`/products/${item.productId}`} className={styles.viewProductBtn}>
+                    상품보기
+                  </Link>
+                </div>
                 <p className={styles.itemOption}>
                   {item.optionName} / {item.subOptionName}
                 </p>

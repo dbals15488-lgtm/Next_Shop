@@ -133,11 +133,12 @@
   font-size: 14px;
   font-weight: 500;
   color: var(--color-accent);
-  transition: opacity 0.2s;
+  transition: all 0.2s;
 }
 
 .sectionLink:hover {
-  opacity: 0.7;
+  font-weight: 700;
+  color: var(--color-primary);
 }
 
 .carouselNav {
