@@ -3,10 +3,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useCartStore } from "@/store/useCartStore";
+import { getCouponByCode } from "@/lib/services/couponService";
+import type { Coupon } from "@/types";
 import styles from "./page.module.css";
 
 export default function CartPage() {
-  // ── Zustand 스토어에서 장바구니 데이터와 함수들 꺼내기 ──
   const items = useCartStore((state) => state.items);
   const updateQuantity = useCartStore((state) => state.updateQuantity);
   const removeItem = useCartStore((state) => state.removeItem);
@@ -14,13 +15,46 @@ export default function CartPage() {
   const getTotalPrice = useCartStore((state) => state.getTotalPrice);
   const getTotalCount = useCartStore((state) => state.getTotalCount);
 
-  // ── "전체 비우기" 확인 모달 상태 ──
   const [showModal, setShowModal] = useState(false);
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
+  const [couponMsg, setCouponMsg] = useState("");
 
-  // 가격 포맷 함수
   function formatPrice(price: number): string {
     return price.toLocaleString() + "원";
   }
+
+  async function handleApplyCoupon() {
+    if (!couponCode.trim()) return;
+    setCouponMsg("");
+    const coupon = await getCouponByCode(couponCode.trim());
+    if (!coupon) {
+      setCouponMsg("유효하지 않은 쿠폰 코드입니다");
+      return;
+    }
+    if (new Date(coupon.expiresAt) < new Date()) {
+      setCouponMsg("만료된 쿠폰입니다");
+      return;
+    }
+    if (getTotalPrice() < coupon.minOrderAmount) {
+      setCouponMsg(`최소 주문 금액 ${formatPrice(coupon.minOrderAmount)} 이상이어야 합니다`);
+      return;
+    }
+    setAppliedCoupon(coupon);
+    setCouponMsg("");
+  }
+
+  function getDiscount(): number {
+    if (!appliedCoupon) return 0;
+    if (appliedCoupon.type === "percent") {
+      return Math.floor(getTotalPrice() * (appliedCoupon.value / 100));
+    }
+    return appliedCoupon.value;
+  }
+
+  const discount = getDiscount();
+  const shipping = getTotalPrice() >= 50000 ? 0 : 3000;
+  const finalPrice = getTotalPrice() - discount + shipping;
 
   // ── 장바구니가 비어있을 때 ──
   if (items.length === 0) {
@@ -140,16 +174,48 @@ export default function CartPage() {
           <div className={styles.summaryRow}>
             <span className={styles.summaryLabel}>배송비</span>
             <span className={styles.summaryValue}>
-              {getTotalPrice() >= 50000 ? "무료" : formatPrice(3000)}
+              {shipping === 0 ? "무료" : formatPrice(shipping)}
             </span>
           </div>
+
+          {/* 쿠폰 입력 */}
+          <div className={styles.couponSection}>
+            {appliedCoupon ? (
+              <div className={styles.couponApplied}>
+                <span className={styles.couponLabel}>
+                  🎫 {appliedCoupon.code}
+                  ({appliedCoupon.type === "percent" ? `${appliedCoupon.value}%` : formatPrice(appliedCoupon.value)} 할인)
+                </span>
+                <button className={styles.couponRemove} onClick={() => setAppliedCoupon(null)}>취소</button>
+              </div>
+            ) : (
+              <div className={styles.couponInput}>
+                <input
+                  className={styles.couponField}
+                  value={couponCode}
+                  onChange={(e) => setCouponCode(e.target.value)}
+                  placeholder="쿠폰 코드 입력"
+                  onKeyDown={(e) => e.key === "Enter" && handleApplyCoupon()}
+                />
+                <button className={styles.couponBtn} onClick={handleApplyCoupon}>적용</button>
+              </div>
+            )}
+            {couponMsg && <p className={styles.couponMsg}>{couponMsg}</p>}
+          </div>
+
+          {discount > 0 && (
+            <div className={styles.summaryRow}>
+              <span className={styles.summaryLabel}>쿠폰 할인</span>
+              <span className={styles.summaryValue} style={{ color: "var(--color-error)" }}>
+                −{formatPrice(discount)}
+              </span>
+            </div>
+          )}
 
           <div className={styles.summaryTotal}>
             <span className={styles.summaryTotalLabel}>총 결제 금액</span>
             <span className={styles.summaryTotalValue}>
-              {formatPrice(
-                getTotalPrice() + (getTotalPrice() >= 50000 ? 0 : 3000)
-              )}
+              {formatPrice(finalPrice)}
             </span>
           </div>
 

@@ -3,6 +3,9 @@ import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  signInWithPopup,
+  GoogleAuthProvider,
+  GithubAuthProvider,
   signOut,
   updateProfile,
   type User as FirebaseUser,
@@ -18,6 +21,8 @@ interface AuthState {
   setUser: (user: User | null) => void;
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string, name: string) => Promise<void>;
+  loginWithGoogle: () => Promise<void>;
+  loginWithGithub: () => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -49,6 +54,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const result = await createUserWithEmailAndPassword(auth, email, password);
     await updateProfile(result.user, { displayName: name });
     set({ user: firebaseUserToUser({ ...result.user, displayName: name }) });
+  },
+
+  loginWithGoogle: async () => {
+    const result = await signInWithPopup(auth, new GoogleAuthProvider());
+    set({ user: firebaseUserToUser(result.user) });
+  },
+
+  loginWithGithub: async () => {
+    const result = await signInWithPopup(auth, new GithubAuthProvider());
+    set({ user: firebaseUserToUser(result.user) });
   },
 
   logout: async () => {

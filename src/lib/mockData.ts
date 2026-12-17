@@ -230,6 +230,37 @@ export const mockProducts: Product[] = [
     createdAt: "2026-12-06",
     updatedAt: "2026-12-06",
   },
+  {
+    id: "9",
+    name: "빈티지 워싱 데님 자켓",
+    price: 72000,
+    description: "빈티지 감성의 워싱 데님 자켓. 인기 폭발로 현재 품절입니다.",
+    category: "아우터",
+    images: ["/images/product9.jpg"],
+    thumbnail: "/images/product9.jpg",
+    options: [
+      {
+        id: "opt16",
+        name: "라이트블루",
+        subOptions: [
+          { id: "sub36", name: "S", stock: 0, price: 0 },
+          { id: "sub37", name: "M", stock: 0, price: 0 },
+          { id: "sub38", name: "L", stock: 0, price: 0 },
+        ],
+      },
+      {
+        id: "opt17",
+        name: "다크블루",
+        subOptions: [
+          { id: "sub39", name: "S", stock: 0, price: 0 },
+          { id: "sub40", name: "M", stock: 0, price: 0 },
+          { id: "sub41", name: "L", stock: 0, price: 0 },
+        ],
+      },
+    ],
+    createdAt: "2026-12-07",
+    updatedAt: "2026-12-07",
+  },
 ];
 
 export const categories = ["전체", "상의", "하의", "아우터", "액세서리", "가방"];

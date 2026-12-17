@@ -11,6 +11,7 @@ import {
   where,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
+import { mockProducts } from "@/lib/mockData";
 import type { Product } from "@/types";
 
 const COLLECTION = "products";
@@ -18,7 +19,10 @@ const COLLECTION = "products";
 export async function getProducts(): Promise<Product[]> {
   const q = query(collection(db, COLLECTION), orderBy("createdAt", "desc"));
   const snapshot = await getDocs(q);
-  return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }) as Product);
+  const firestoreProducts = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }) as Product);
+  const firestoreIds = new Set(firestoreProducts.map((p) => p.id));
+  const fallback = mockProducts.filter((p) => !firestoreIds.has(p.id));
+  return [...firestoreProducts, ...fallback];
 }
 
 export async function getProductsByCategory(category: string): Promise<Product[]> {
@@ -33,8 +37,8 @@ export async function getProductsByCategory(category: string): Promise<Product[]
 
 export async function getProductById(id: string): Promise<Product | null> {
   const snap = await getDoc(doc(db, COLLECTION, id));
-  if (!snap.exists()) return null;
-  return { id: snap.id, ...snap.data() } as Product;
+  if (snap.exists()) return { id: snap.id, ...snap.data() } as Product;
+  return mockProducts.find((p) => p.id === id) ?? null;
 }
 
 export async function addProduct(product: Omit<Product, "id">): Promise<string> {

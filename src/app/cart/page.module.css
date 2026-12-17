@@ -262,6 +262,86 @@
   opacity: 0.9;
 }
 
+/* 쿠폰 */
+.couponSection {
+  margin: 16px 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.couponInput {
+  display: flex;
+  gap: 6px;
+}
+
+.couponField {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 13px;
+  background: var(--color-background);
+  color: var(--color-text);
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.couponField:focus {
+  border-color: var(--color-primary);
+}
+
+.couponBtn {
+  padding: 10px 16px;
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: opacity 0.15s;
+}
+
+.couponBtn:hover {
+  opacity: 0.9;
+}
+
+.couponApplied {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.couponLabel {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.couponRemove {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  background: none;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.couponRemove:hover {
+  color: var(--color-error);
+  border-color: var(--color-error);
+}
+
+.couponMsg {
+  font-size: 12px;
+  color: var(--color-error);
+  margin-top: 6px;
+}
+
 /* 확인 모달 */
 .modalOverlay {
   position: fixed;

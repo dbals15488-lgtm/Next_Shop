@@ -3,11 +3,13 @@
 import { Suspense, useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { getProductById } from "@/lib/services/productService";
-import { getOrdersByUser } from "@/lib/services/orderService";
+import { getOrdersByUser, getFrequentlyBoughtWith } from "@/lib/services/orderService";
+import { getProducts } from "@/lib/services/productService";
 import { getReviewsByProduct, addReview, deleteReview, hasUserReviewed } from "@/lib/services/reviewService";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useCartStore } from "@/store/useCartStore";
 import { useRecentStore } from "@/store/useRecentStore";
+import { useWishStore } from "@/store/useWishStore";
 import type { Product, ProductOption, SubOption, Review } from "@/types";
 import styles from "./page.module.css";
 
@@ -24,6 +26,8 @@ function ProductDetail() {
   const user = useAuthStore((s) => s.user);
   const addItem = useCartStore((s) => s.addItem);
   const addRecent = useRecentStore((s) => s.addItem);
+  const wished = useWishStore((s) => s.has(productId));
+  const toggleWish = useWishStore((s) => s.toggle);
 
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
@@ -38,6 +42,8 @@ function ProductDetail() {
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewContent, setReviewContent] = useState("");
   const [submittingReview, setSubmittingReview] = useState(false);
+  const [restockRequested, setRestockRequested] = useState(false);
+  const [recommendedProducts, setRecommendedProducts] = useState<Product[]>([]);
 
   useEffect(() => {
     async function load() {
@@ -49,6 +55,20 @@ function ProductDetail() {
       }
       const reviewData = await getReviewsByProduct(productId);
       setReviews(reviewData);
+
+      const boughtWithIds = await getFrequentlyBoughtWith(productId);
+      const allProducts = await getProducts();
+      if (boughtWithIds.length > 0) {
+        const matched = boughtWithIds
+          .map((id) => allProducts.find((p) => p.id === id))
+          .filter((p): p is Product => p !== undefined);
+        setRecommendedProducts(matched);
+      } else if (data) {
+        const sameCat = allProducts
+          .filter((p) => p.category === data.category && p.id !== productId)
+          .slice(0, 4);
+        setRecommendedProducts(sameCat);
+      }
     }
     load();
   }, [productId]);
@@ -147,6 +167,7 @@ function ProductDetail() {
 
   const isReady = selectedOption !== null && selectedSub !== null;
   const avgRating = reviews.length > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : 0;
+  const isSoldOut = product.options.every((opt) => opt.subOptions.every((sub) => sub.stock === 0));
 
   return (
     <div className={styles.container}>
@@ -216,12 +237,30 @@ function ProductDetail() {
           )}
 
           <div className={styles.actions}>
-            <button className={`${styles.cartBtn} ${!isReady ? styles.btnDisabled : ""}`} onClick={handleAddToCart} disabled={!isReady}>
-              장바구니
+            <button
+              className={`${styles.wishDetailBtn} ${wished ? styles.wishDetailBtnActive : ""}`}
+              onClick={() => toggleWish(productId)}
+            >
+              {wished ? "♥" : "♡"}
             </button>
-            <button className={`${styles.buyBtn} ${!isReady ? styles.btnDisabled : ""}`} onClick={handleBuyNow} disabled={!isReady}>
-              바로 구매
-            </button>
+            {isSoldOut ? (
+              <button
+                className={styles.restockBtn}
+                onClick={() => setRestockRequested(true)}
+                disabled={restockRequested}
+              >
+                {restockRequested ? "알림 신청 완료 ✓" : "재입고 알림 신청"}
+              </button>
+            ) : (
+              <>
+                <button className={`${styles.cartBtn} ${!isReady ? styles.btnDisabled : ""}`} onClick={handleAddToCart} disabled={!isReady}>
+                  장바구니
+                </button>
+                <button className={`${styles.buyBtn} ${!isReady ? styles.btnDisabled : ""}`} onClick={handleBuyNow} disabled={!isReady}>
+                  바로 구매
+                </button>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -299,6 +338,21 @@ function ProductDetail() {
           ))
         )}
       </div>
+
+      {recommendedProducts.length > 0 && (
+        <div className={styles.recommendSection}>
+          <h2 className={styles.descTitle}>함께 구매한 상품</h2>
+          <div className={styles.recommendGrid}>
+            {recommendedProducts.map((p) => (
+              <a key={p.id} href={`/products/${p.id}`} className={styles.recommendCard}>
+                <div className={styles.recommendImage}>📷</div>
+                <p className={styles.recommendName}>{p.name}</p>
+                <p className={styles.recommendPrice}>{p.price.toLocaleString()}원</p>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

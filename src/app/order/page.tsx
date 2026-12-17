@@ -147,10 +147,11 @@ export default function OrderPage() {
       });
     } catch (err: unknown) {
       const error = err as { code?: string; message?: string };
+      console.error("토스 결제 에러:", err);
       if (error.code === "USER_CANCEL") {
         // 사용자가 결제 취소
       } else {
-        alert(error.message ?? "결제 중 오류가 발생했습니다.");
+        alert(`결제 에러: ${error.code ?? "코드 없음"} - ${error.message ?? "메시지 없음"}`);
       }
     } finally {
       setPaying(false);

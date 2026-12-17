@@ -78,6 +78,56 @@
   cursor: not-allowed;
 }
 
+/* 소셜 로그인 */
+.socialButtons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.googleBtn,
+.githubBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+.googleBtn:hover,
+.githubBtn:hover {
+  opacity: 0.85;
+}
+
+.googleBtn:disabled,
+.githubBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.googleBtn {
+  border: 1px solid var(--color-border);
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+.githubBtn {
+  border: none;
+  background: #24292e;
+  color: #fff;
+}
+
+.dividerText {
+  padding: 0 2px;
+}
+
 .divider {
   display: flex;
   align-items: center;

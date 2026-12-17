@@ -34,3 +34,23 @@ export async function addOrder(order: Omit<Order, "id">): Promise<string> {
 export async function updateOrderStatus(id: string, status: OrderStatus): Promise<void> {
   await updateDoc(doc(db, COLLECTION, id), { status, updatedAt: new Date().toISOString() });
 }
+
+export async function getFrequentlyBoughtWith(productId: string): Promise<string[]> {
+  const snapshot = await getDocs(collection(db, COLLECTION));
+  const orders = snapshot.docs.map((d) => d.data() as Order);
+
+  const countMap = new Map<string, number>();
+  for (const order of orders) {
+    const hasProduct = order.items.some((item) => item.productId === productId);
+    if (!hasProduct) continue;
+    for (const item of order.items) {
+      if (item.productId === productId) continue;
+      countMap.set(item.productId, (countMap.get(item.productId) ?? 0) + 1);
+    }
+  }
+
+  return [...countMap.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+    .map(([id]) => id);
+}
