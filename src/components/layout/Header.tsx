@@ -6,6 +6,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useCartStore } from "@/store/useCartStore";
+import { getMenus } from "@/lib/services/menuService";
 import styles from "./Header.module.css";
 
 const settingItems = [
@@ -14,7 +15,7 @@ const settingItems = [
   { label: "1:1 상담", href: "/chat" },
 ];
 
-const navLinks = [
+const fallbackNavLinks = [
   { label: "전체", href: "/products" },
   { label: "상의", href: "/products?category=상의" },
   { label: "하의", href: "/products?category=하의" },
@@ -36,8 +37,18 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [navLinks, setNavLinks] = useState(fallbackNavLinks);
   const settingRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    getMenus().then((menus) => {
+      const active = menus.filter((m) => m.isActive);
+      if (active.length > 0) {
+        setNavLinks(active.map((m) => ({ label: m.label, href: m.href })));
+      }
+    }).catch(() => {});
+  }, []);
 
   useEffect(() => {
     function handleClick(e: MouseEvent) {

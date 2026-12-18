@@ -20,6 +20,7 @@ export interface Product {
   category: string;
   images: string[];
   thumbnail: string;
+  detailImages?: string[];
   options: ProductOption[];
   exposureStart?: string;
   exposureEnd?: string;
@@ -62,6 +63,8 @@ export interface Order {
   paymentKey: string;
   address: Address;
   couponId?: string;
+  adminNote?: string;
+  userCancelReason?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -127,6 +130,19 @@ export interface Review {
   rating: number;
   content: string;
   createdAt: string;
+}
+
+// ── 메뉴 ──
+export type MenuType = "product" | "board";
+
+export interface MenuItem {
+  id: string;
+  label: string;
+  type: MenuType;
+  category?: string;
+  href: string;
+  order: number;
+  isActive: boolean;
 }
 
 // ── 게시물 ──

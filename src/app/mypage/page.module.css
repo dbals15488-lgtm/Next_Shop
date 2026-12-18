@@ -214,6 +214,47 @@
   cursor: default;
 }
 
+/* 관리자 사유 표시 */
+.adminNoteBox {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #FFF5F5;
+  border: 1px solid #FED7D7;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.adminNoteLabel {
+  display: inline-block;
+  padding: 2px 8px;
+  background: var(--color-error);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 4px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.adminNoteContent {
+  font-size: 13px;
+  color: #C53030;
+  line-height: 1.5;
+}
+
+@media (prefers-color-scheme: dark) {
+  .adminNoteBox {
+    background: rgba(239, 68, 68, 0.08);
+    border-color: rgba(239, 68, 68, 0.2);
+  }
+
+  .adminNoteContent {
+    color: #FCA5A5;
+  }
+}
+
 /* 찜 목록 그리드 */
 .wishGrid {
   display: grid;

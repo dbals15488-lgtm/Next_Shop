@@ -10,6 +10,7 @@ import { useAuthStore } from "@/store/useAuthStore";
 import { useCartStore } from "@/store/useCartStore";
 import { useRecentStore } from "@/store/useRecentStore";
 import { useWishStore } from "@/store/useWishStore";
+import { ProductDetailSkeleton } from "@/components/common/Skeleton";
 import type { Product, ProductOption, SubOption, Review } from "@/types";
 import styles from "./page.module.css";
 
@@ -88,7 +89,7 @@ function ProductDetail() {
   }, [user, productId]);
 
   if (loading) {
-    return <div className={styles.container}><p>로딩 중...</p></div>;
+    return <ProductDetailSkeleton />;
   }
 
   if (!product) {
@@ -173,7 +174,13 @@ function ProductDetail() {
     <div className={styles.container}>
       <div className={styles.top}>
         <div className={styles.imageSection}>
-          <div className={styles.mainImage}>📷</div>
+          <div className={styles.mainImage}>
+            <img
+              src={product.thumbnail}
+              alt={product.name}
+              className={styles.detailImage}
+            />
+          </div>
         </div>
 
         <div className={styles.infoSection}>
@@ -267,7 +274,20 @@ function ProductDetail() {
 
       <div className={styles.description}>
         <h2 className={styles.descTitle}>상품 정보</h2>
-        <p className={styles.descText}>{product.description}</p>
+        <div className={styles.descText} dangerouslySetInnerHTML={{ __html: product.description }} />
+        {product.detailImages && product.detailImages.length > 0 && (
+          <div className={styles.detailImagesSection}>
+            {product.detailImages.map((img, idx) => (
+              <img
+                key={idx}
+                src={img}
+                alt={`${product.name} 상세 ${idx + 1}`}
+                className={styles.detailImg}
+                loading="lazy"
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       {/* 리뷰 섹션 */}
@@ -345,7 +365,14 @@ function ProductDetail() {
           <div className={styles.recommendGrid}>
             {recommendedProducts.map((p) => (
               <a key={p.id} href={`/products/${p.id}`} className={styles.recommendCard}>
-                <div className={styles.recommendImage}>📷</div>
+                <div className={styles.recommendImage}>
+                  <img
+                    src={p.thumbnail}
+                    alt={p.name}
+                    loading="lazy"
+                    className={styles.recommendImg}
+                  />
+                </div>
                 <p className={styles.recommendName}>{p.name}</p>
                 <p className={styles.recommendPrice}>{p.price.toLocaleString()}원</p>
               </a>
@@ -359,7 +386,7 @@ function ProductDetail() {
 
 export default function ProductDetailPage() {
   return (
-    <Suspense fallback={<div className={styles.container}>로딩 중...</div>}>
+    <Suspense fallback={<ProductDetailSkeleton />}>
       <ProductDetail />
     </Suspense>
   );

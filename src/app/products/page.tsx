@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { categories } from "@/lib/mockData";
 import { getProducts } from "@/lib/services/productService";
 import ProductCard from "@/components/product/ProductCard";
+import { ProductGridSkeleton } from "@/components/common/Skeleton";
 import type { Product } from "@/types";
 import styles from "./page.module.css";
 
@@ -213,9 +214,7 @@ function ProductsList() {
       </p>
 
       {loading ? (
-        <p style={{ textAlign: "center", padding: "60px 0", color: "var(--color-text-muted)" }}>
-          상품을 불러오는 중...
-        </p>
+        <ProductGridSkeleton count={8} />
       ) : filtered.length === 0 ? (
         <div className={styles.empty}>
           <p>검색 결과가 없습니다</p>
@@ -269,7 +268,7 @@ function ProductsList() {
 
 export default function ProductsPage() {
   return (
-    <Suspense fallback={<div className={styles.container}><p style={{ textAlign: "center", padding: "60px 0", color: "var(--color-text-muted)" }}>상품을 불러오는 중...</p></div>}>
+    <Suspense fallback={<div className={styles.container}><ProductGridSkeleton count={8} /></div>}>
       <ProductsList />
     </Suspense>
   );

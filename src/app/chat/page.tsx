@@ -93,6 +93,8 @@ export default function ChatPage() {
     return "관리자";
   }
 
+  const isAdmin = useAuthStore((s) => s.isAdmin);
+
   if (!user) {
     return (
       <div className={styles.container}>
@@ -100,6 +102,19 @@ export default function ChatPage() {
           <p>1:1 상담은 로그인 후 이용 가능합니다</p>
           <Link href="/auth/login" className={styles.loginLink}>
             로그인하기
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (isAdmin()) {
+    return (
+      <div className={styles.container}>
+        <div className={styles.loginRequired}>
+          <p>관리자 계정입니다. 상담 관리 페이지에서 사용자 문의를 확인하세요.</p>
+          <Link href="/admin/chat" className={styles.loginLink}>
+            상담 관리 페이지로 이동
           </Link>
         </div>
       </div>

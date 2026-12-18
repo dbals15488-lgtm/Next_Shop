@@ -23,10 +23,12 @@ export default function ProductCard({ product }: ProductCardProps) {
   return (
     <div className={styles.card}>
       <Link href={`/products/${product.id}`} className={styles.imageWrap}>
-        <div className={styles.placeholder}>
-          <div className={styles.placeholderIcon}>📷</div>
-          <span className={styles.placeholderText}>No Image</span>
-        </div>
+        <img
+          src={product.thumbnail}
+          alt={product.name}
+          loading="lazy"
+          className={styles.productImage}
+        />
         {soldOut && (
           <div className={styles.soldOutOverlay}>
             <span className={styles.soldOutText}>SOLD OUT</span>

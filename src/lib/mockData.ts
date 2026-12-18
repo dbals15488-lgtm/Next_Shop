@@ -7,8 +7,8 @@ export const mockProducts: Product[] = [
     price: 45000,
     description: "부드러운 울 혼방 소재의 오버핏 니트 가디건입니다.",
     category: "아우터",
-    images: ["/images/product1.jpg"],
-    thumbnail: "/images/product1.jpg",
+    images: ["/images/product1.svg"],
+    thumbnail: "/images/product1.svg",
     options: [
       {
         id: "opt1",
@@ -38,8 +38,8 @@ export const mockProducts: Product[] = [
     price: 38000,
     description: "깔끔한 핏의 슬림 데님 팬츠입니다.",
     category: "하의",
-    images: ["/images/product2.jpg"],
-    thumbnail: "/images/product2.jpg",
+    images: ["/images/product2.svg"],
+    thumbnail: "/images/product2.svg",
     options: [
       {
         id: "opt3",
@@ -60,8 +60,8 @@ export const mockProducts: Product[] = [
     price: 15000,
     description: "매일 입기 좋은 베이직 라운드넥 티셔츠.",
     category: "상의",
-    images: ["/images/product3.jpg"],
-    thumbnail: "/images/product3.jpg",
+    images: ["/images/product3.svg"],
+    thumbnail: "/images/product3.svg",
     options: [
       {
         id: "opt4",
@@ -91,8 +91,8 @@ export const mockProducts: Product[] = [
     price: 32000,
     description: "따뜻하고 부드러운 캐시미어 머플러.",
     category: "액세서리",
-    images: ["/images/product4.jpg"],
-    thumbnail: "/images/product4.jpg",
+    images: ["/images/product4.svg"],
+    thumbnail: "/images/product4.svg",
     options: [
       {
         id: "opt6",
@@ -125,8 +125,8 @@ export const mockProducts: Product[] = [
     price: 68000,
     description: "고급 인조가죽 소재의 레더 토트백.",
     category: "가방",
-    images: ["/images/product5.jpg"],
-    thumbnail: "/images/product5.jpg",
+    images: ["/images/product5.svg"],
+    thumbnail: "/images/product5.svg",
     options: [
       {
         id: "opt9",
@@ -152,8 +152,8 @@ export const mockProducts: Product[] = [
     price: 52000,
     description: "보온성 좋은 플리스 소재 집업 자켓.",
     category: "아우터",
-    images: ["/images/product6.jpg"],
-    thumbnail: "/images/product6.jpg",
+    images: ["/images/product6.svg"],
+    thumbnail: "/images/product6.svg",
     options: [
       {
         id: "opt11",
@@ -174,8 +174,8 @@ export const mockProducts: Product[] = [
     price: 42000,
     description: "편안한 핏의 와이드 슬랙스.",
     category: "하의",
-    images: ["/images/product7.jpg"],
-    thumbnail: "/images/product7.jpg",
+    images: ["/images/product7.svg"],
+    thumbnail: "/images/product7.svg",
     options: [
       {
         id: "opt12",
@@ -205,8 +205,8 @@ export const mockProducts: Product[] = [
     price: 28000,
     description: "데일리로 입기 좋은 크루넥 맨투맨.",
     category: "상의",
-    images: ["/images/product8.jpg"],
-    thumbnail: "/images/product8.jpg",
+    images: ["/images/product8.svg"],
+    thumbnail: "/images/product8.svg",
     options: [
       {
         id: "opt14",
@@ -236,8 +236,8 @@ export const mockProducts: Product[] = [
     price: 72000,
     description: "빈티지 감성의 워싱 데님 자켓. 인기 폭발로 현재 품절입니다.",
     category: "아우터",
-    images: ["/images/product9.jpg"],
-    thumbnail: "/images/product9.jpg",
+    images: ["/images/product9.svg"],
+    thumbnail: "/images/product9.svg",
     options: [
       {
         id: "opt16",

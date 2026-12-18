@@ -31,8 +31,16 @@ export async function addOrder(order: Omit<Order, "id">): Promise<string> {
   return docRef.id;
 }
 
-export async function updateOrderStatus(id: string, status: OrderStatus): Promise<void> {
-  await updateDoc(doc(db, COLLECTION, id), { status, updatedAt: new Date().toISOString() });
+export async function updateOrderStatus(
+  id: string,
+  status: OrderStatus,
+  adminNote?: string,
+  userCancelReason?: string,
+): Promise<void> {
+  const data: Record<string, string> = { status, updatedAt: new Date().toISOString() };
+  if (adminNote !== undefined) data.adminNote = adminNote;
+  if (userCancelReason !== undefined) data.userCancelReason = userCancelReason;
+  await updateDoc(doc(db, COLLECTION, id), data);
 }
 
 export async function getFrequentlyBoughtWith(productId: string): Promise<string[]> {

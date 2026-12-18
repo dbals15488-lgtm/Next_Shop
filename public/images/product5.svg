@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500">
+  <defs><linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a18cd1"/><stop offset="100%" stop-color="#fbc2eb"/></linearGradient></defs>
+  <rect width="400" height="500" fill="url(#g5)"/>
+  <text x="200" y="230" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="22" font-weight="700" opacity="0.9">TOTE BAG</text>
+  <text x="200" y="270" text-anchor="middle" fill="#fff" font-family="sans-serif" font-size="14" opacity="0.6">레더 토트백</text>
+</svg>

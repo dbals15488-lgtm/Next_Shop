@@ -121,14 +121,15 @@ export default function MyPage() {
   }
 
   async function handleCancelOrder(order: Order) {
-    if (!confirm(`"${order.items[0].productName}" 주문을 취소하시겠습니까?`)) return;
+    const reason = prompt("취소 사유를 입력해주세요:", "단순 변심");
+    if (!reason) return;
     setCancellingId(order.id);
     try {
       if (order.paymentKey) {
         const res = await fetch("/api/payments/cancel", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ paymentKey: order.paymentKey, cancelReason: "고객 요청 취소" }),
+          body: JSON.stringify({ paymentKey: order.paymentKey, cancelReason: reason }),
         });
         if (!res.ok) {
           const err = await res.json();
@@ -137,8 +138,8 @@ export default function MyPage() {
           return;
         }
       }
-      await updateOrderStatus(order.id, "cancelled");
-      setOrders((prev) => prev.map((o) => o.id === order.id ? { ...o, status: "cancelled" as OrderStatus } : o));
+      await updateOrderStatus(order.id, "cancelled", undefined, reason);
+      setOrders((prev) => prev.map((o) => o.id === order.id ? { ...o, status: "cancelled" as OrderStatus, userCancelReason: reason } : o));
       alert("주문이 취소되었습니다.");
     } catch {
       alert("주문 취소 중 오류가 발생했습니다.");
@@ -231,6 +232,12 @@ export default function MyPage() {
                   {order.items.length > 1 && ` 외 ${order.items.length - 1}건`}
                   {" "}({order.items[0].optionName}/{order.items[0].subOptionName})
                 </p>
+                {order.adminNote && order.status === "cancelled" && (
+                  <div className={styles.adminNoteBox}>
+                    <span className={styles.adminNoteLabel}>처리 사유</span>
+                    <span className={styles.adminNoteContent}>{order.adminNote}</span>
+                  </div>
+                )}
                 <div className={styles.orderFooter}>
                   <p className={styles.orderPrice}>{formatPrice(order.finalPrice)}</p>
                   <div className={styles.orderBtns}>

@@ -34,7 +34,9 @@ html.dark {
   --color-warning: #FBBF24;
   --color-error: #F87171;
   --color-bg: #121218;
+  color-scheme: dark;
 }
+
 
 @theme inline {
   --color-primary: var(--color-primary);

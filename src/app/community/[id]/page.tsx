@@ -93,9 +93,7 @@ function PostDetail() {
         </div>
 
         <div className={styles.articleContent}>
-          {post.content.split("\n").map((line, i) => (
-            <p key={i}>{line || " "}</p>
-          ))}
+          <div dangerouslySetInnerHTML={{ __html: post.content }} />
         </div>
 
         {canManage && (

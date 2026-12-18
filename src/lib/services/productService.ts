@@ -19,7 +19,16 @@ const COLLECTION = "products";
 export async function getProducts(): Promise<Product[]> {
   const q = query(collection(db, COLLECTION), orderBy("createdAt", "desc"));
   const snapshot = await getDocs(q);
-  const firestoreProducts = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }) as Product);
+  const mockMap = new Map(mockProducts.map((p) => [p.id, p]));
+  const firestoreProducts = snapshot.docs.map((d) => {
+    const product = { id: d.id, ...d.data() } as Product;
+    const mock = mockMap.get(product.id);
+    if (mock) {
+      product.thumbnail = mock.thumbnail;
+      product.images = mock.images;
+    }
+    return product;
+  });
   const firestoreIds = new Set(firestoreProducts.map((p) => p.id));
   const fallback = mockProducts.filter((p) => !firestoreIds.has(p.id));
   return [...firestoreProducts, ...fallback];
@@ -37,8 +46,16 @@ export async function getProductsByCategory(category: string): Promise<Product[]
 
 export async function getProductById(id: string): Promise<Product | null> {
   const snap = await getDoc(doc(db, COLLECTION, id));
-  if (snap.exists()) return { id: snap.id, ...snap.data() } as Product;
-  return mockProducts.find((p) => p.id === id) ?? null;
+  const mock = mockProducts.find((p) => p.id === id);
+  if (snap.exists()) {
+    const product = { id: snap.id, ...snap.data() } as Product;
+    if (mock) {
+      product.thumbnail = mock.thumbnail;
+      product.images = mock.images;
+    }
+    return product;
+  }
+  return mock ?? null;
 }
 
 export async function addProduct(product: Omit<Product, "id">): Promise<string> {
