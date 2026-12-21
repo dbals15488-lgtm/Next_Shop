@@ -330,7 +330,7 @@ function ProductDetail() {
       <div className={styles.reviewSection}>
         <div className={styles.reviewSectionHeader}>
           <h2 className={styles.descTitle}>리뷰 ({reviews.length})</h2>
-          {user && (isAdmin || hasPurchased) && !alreadyReviewed && (
+          {user && (isAdmin() || hasPurchased) && !alreadyReviewed && (
             <button className={styles.writeReviewBtn} onClick={() => setShowReviewForm(!showReviewForm)}>
               {showReviewForm ? "취소" : "리뷰 작성"}
             </button>
