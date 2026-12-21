@@ -24,7 +24,10 @@ export async function getReviewsByProduct(productId: string): Promise<Review[]> 
 }
 
 export async function addReview(review: Omit<Review, "id">): Promise<string> {
-  const docRef = await addDoc(collection(db, COLLECTION), review);
+  const data = Object.fromEntries(
+    Object.entries(review).filter(([, v]) => v !== undefined)
+  );
+  const docRef = await addDoc(collection(db, COLLECTION), data);
   return docRef.id;
 }
 
