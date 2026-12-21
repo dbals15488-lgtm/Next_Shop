@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { addPost } from "@/lib/services/postService";
 import { useAuthStore } from "@/store/useAuthStore";
+import RichEditor from "@/components/common/RichEditor";
 import type { PostCategory } from "@/types";
 import styles from "./page.module.css";
 
@@ -17,12 +18,12 @@ export default function WritePostPage() {
   const [category, setCategory] = useState<PostCategory>(isAdmin() ? "notice" : "qna");
   const [submitting, setSubmitting] = useState(false);
 
-  if (!user) {
+  if (!user || !isAdmin()) {
     return (
       <div className={styles.container}>
         <div className={styles.loginRequired}>
-          <p>로그인이 필요합니다</p>
-          <Link href="/auth/login" className={styles.loginLink}>로그인하기</Link>
+          <p>{!user ? "로그인이 필요합니다" : "관리자만 글을 작성할 수 있습니다"}</p>
+          {!user && <Link href="/auth/login" className={styles.loginLink}>로그인하기</Link>}
         </div>
       </div>
     );
@@ -87,13 +88,7 @@ export default function WritePostPage() {
 
         <div className={styles.formGroup}>
           <label className={styles.label}>내용</label>
-          <textarea
-            className={styles.textarea}
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            placeholder="내용을 입력하세요"
-            rows={12}
-          />
+          <RichEditor value={content} onChange={setContent} placeholder="내용을 입력하세요" />
         </div>
 
         <div className={styles.actions}>

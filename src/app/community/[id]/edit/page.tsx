@@ -5,6 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { getPostById, updatePost } from "@/lib/services/postService";
 import { useAuthStore } from "@/store/useAuthStore";
+import RichEditor from "@/components/common/RichEditor";
 import type { PostCategory } from "@/types";
 import styles from "../../write/page.module.css";
 
@@ -104,13 +105,7 @@ function EditContent() {
 
         <div className={styles.formGroup}>
           <label className={styles.label}>내용</label>
-          <textarea
-            className={styles.textarea}
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            placeholder="내용을 입력하세요"
-            rows={12}
-          />
+          <RichEditor value={content} onChange={setContent} placeholder="내용을 입력하세요" />
         </div>
 
         <div className={styles.actions}>

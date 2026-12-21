@@ -2,8 +2,8 @@
 
 import { Suspense, useState, useEffect, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import { categories } from "@/lib/mockData";
 import { getProducts } from "@/lib/services/productService";
+import { getMenus } from "@/lib/services/menuService";
 import ProductCard from "@/components/product/ProductCard";
 import { ProductGridSkeleton } from "@/components/common/Skeleton";
 import type { Product } from "@/types";
@@ -25,6 +25,7 @@ function ProductsList() {
 
   const [selectedCategory, setSelectedCategory] = useState(categoryParam);
   const [products, setProducts] = useState<Product[]>([]);
+  const [menuCategories, setMenuCategories] = useState<string[]>(["전체"]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState(queryParam);
   const [sort, setSort] = useState<SortType>("latest");
@@ -40,14 +41,24 @@ function ProductsList() {
   }, [queryParam]);
 
   useEffect(() => {
-    getProducts().then((data) => {
-      setProducts(data);
+    Promise.all([getProducts(), getMenus()]).then(([productData, menuData]) => {
+      setProducts(productData);
+      const cats = menuData
+        .filter((m) => m.type === "product" && m.isActive)
+        .map((m) => m.category || "전체");
+      const unique = [...new Set(cats)];
+      if (!unique.includes("전체")) unique.unshift("전체");
+      setMenuCategories(unique);
       setLoading(false);
     });
   }, []);
 
   const filtered = useMemo(() => {
-    let result = products;
+    const today = new Date().toISOString().slice(0, 10);
+    let result = products.filter((p) => {
+      if (!p.exposureStart || !p.exposureEnd) return true;
+      return p.exposureStart <= today && today <= p.exposureEnd;
+    });
 
     if (selectedCategory !== "전체") {
       result = result.filter((p) => p.category === selectedCategory);
@@ -158,7 +169,7 @@ function ProductsList() {
 
       {/* 카테고리 필터 */}
       <div className={styles.filters}>
-        {categories.map((cat) => (
+        {menuCategories.map((cat) => (
           <button
             key={cat}
             onClick={() => setSelectedCategory(cat)}

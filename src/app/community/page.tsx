@@ -54,7 +54,7 @@ export default function CommunityPage() {
     ? posts
     : posts.filter((p) => p.category === filter);
 
-  const canWrite = user && (isAdmin() || true);
+  const canWrite = user && isAdmin();
 
   return (
     <div className={styles.container}>

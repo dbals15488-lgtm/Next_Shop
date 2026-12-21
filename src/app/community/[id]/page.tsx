@@ -69,8 +69,7 @@ function PostDetail() {
     );
   }
 
-  const isAuthor = user?.uid === post.authorId;
-  const canManage = isAuthor || isAdmin();
+  const canManage = isAdmin();
   const displayName = post.category === "notice" ? post.authorName : maskName(post.authorName);
 
   return (
