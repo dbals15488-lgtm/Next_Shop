@@ -178,7 +178,7 @@ function ProductDetail() {
       productId,
       rating: reviewRating,
       content: reviewContent.trim(),
-      images: imageUrls.length > 0 ? imageUrls : undefined,
+      ...(imageUrls.length > 0 ? { images: imageUrls } : {}),
       createdAt: now,
     };
     const newId = await addReview(reviewData);
