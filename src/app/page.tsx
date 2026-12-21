@@ -83,6 +83,10 @@ function CarouselSection({ title, linkHref, items }: { title: string; linkHref: 
 function BannerSlider({ banners }: { banners: Banner[] }) {
   const [current, setCurrent] = useState(0);
 
+  const goTo = useCallback((idx: number) => {
+    setCurrent(idx);
+  }, []);
+
   const next = useCallback(() => {
     setCurrent((c) => (c + 1) % banners.length);
   }, [banners.length]);
@@ -91,32 +95,38 @@ function BannerSlider({ banners }: { banners: Banner[] }) {
     if (banners.length <= 1) return;
     const timer = setInterval(next, 5000);
     return () => clearInterval(timer);
-  }, [banners.length, next]);
+  }, [banners.length, next, current]);
 
   if (banners.length === 0) return null;
 
-  const banner = banners[current];
-
   return (
     <section className={styles.bannerSlider}>
-      {banner.link ? (
-        <Link href={banner.link} className={styles.bannerLink}>
-          <img src={banner.pcImage} alt={banner.title} className={styles.bannerPc} />
-          <img src={banner.mobileImage} alt={banner.title} className={styles.bannerMobile} />
-        </Link>
-      ) : (
-        <div className={styles.bannerLink}>
-          <img src={banner.pcImage} alt={banner.title} className={styles.bannerPc} />
-          <img src={banner.mobileImage} alt={banner.title} className={styles.bannerMobile} />
-        </div>
-      )}
+      <div className={styles.bannerTrack} style={{ transform: `translateX(-${current * 100}%)` }}>
+        {banners.map((banner) => {
+          const content = (
+            <>
+              <img src={banner.pcImage} alt={banner.title} className={styles.bannerPc} />
+              <img src={banner.mobileImage} alt={banner.title} className={styles.bannerMobile} />
+            </>
+          );
+          return (
+            <div key={banner.id} className={styles.bannerSlide}>
+              {banner.link && banner.link !== "/" ? (
+                <Link href={banner.link} className={styles.bannerLink}>{content}</Link>
+              ) : (
+                <div className={styles.bannerLink}>{content}</div>
+              )}
+            </div>
+          );
+        })}
+      </div>
       {banners.length > 1 && (
         <div className={styles.bannerDots}>
           {banners.map((_, i) => (
             <button
               key={i}
               className={`${styles.bannerDot} ${i === current ? styles.bannerDotActive : ""}`}
-              onClick={() => setCurrent(i)}
+              onClick={() => goTo(i)}
               aria-label={`배너 ${i + 1}`}
             />
           ))}
