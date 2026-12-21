@@ -239,6 +239,57 @@
   }
 }
 
+@media (max-width: 500px) {
+  .hero {
+    min-height: 260px;
+    padding: 48px 16px;
+  }
+
+  .heroBadge {
+    font-size: 11px;
+    padding: 4px 12px;
+  }
+
+  .heroTitle {
+    font-size: 28px;
+  }
+
+  .heroDesc {
+    font-size: 13px;
+  }
+
+  .heroButton {
+    padding: 12px 28px;
+    font-size: 14px;
+  }
+
+  .section {
+    padding: 32px 12px;
+  }
+
+  .sectionHeader {
+    margin-bottom: 20px;
+  }
+
+  .sectionTitle {
+    font-size: 18px;
+  }
+
+  .sectionLink {
+    font-size: 12px;
+  }
+
+  .carouselBtn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .carouselIcon {
+    width: 14px;
+    height: 14px;
+  }
+}
+
 @media (max-width: 1024px) and (min-width: 769px) {
   .carouselItem {
     flex: 0 0 33.333%;

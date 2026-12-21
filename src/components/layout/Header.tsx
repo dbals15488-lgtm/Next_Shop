@@ -100,14 +100,6 @@ export default function Header() {
           ))}
         </nav>
 
-        <button
-          className={styles.hamburger}
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          aria-label="메뉴"
-        >
-          <span className={`${styles.hamburgerLine} ${mobileMenuOpen ? styles.hamburgerOpen : ""}`} />
-        </button>
-
         <div className={styles.actions}>
           <button onClick={toggleSearch} className={styles.searchBtn} aria-label="검색">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -118,6 +110,14 @@ export default function Header() {
 
           <button onClick={toggle} className={styles.themeToggle} aria-label="다크모드 토글">
             {isDark ? "☀️" : "🌙"}
+          </button>
+
+          <button
+            className={styles.hamburger}
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="메뉴"
+          >
+            <span className={`${styles.hamburgerLine} ${mobileMenuOpen ? styles.hamburgerOpen : ""}`} />
           </button>
 
           <div

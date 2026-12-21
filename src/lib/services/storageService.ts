@@ -53,6 +53,17 @@ export async function uploadProductImage(
   return getDownloadURL(storageRef);
 }
 
+export async function uploadReviewImage(
+  productId: string,
+  file: File
+): Promise<string> {
+  const resized = await resizeImage(file);
+  const fileName = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}.webp`;
+  const storageRef = ref(storage, `reviews/${productId}/${fileName}`);
+  await uploadBytes(storageRef, resized);
+  return getDownloadURL(storageRef);
+}
+
 export async function deleteProductImage(imageUrl: string): Promise<void> {
   const storageRef = ref(storage, imageUrl);
   await deleteObject(storageRef);

@@ -1,11 +1,13 @@
 "use client";
 
 import { Suspense, useState, useEffect } from "react";
+import Image from "next/image";
 import { useParams, useRouter } from "next/navigation";
 import { getProductById } from "@/lib/services/productService";
 import { getOrdersByUser, getFrequentlyBoughtWith } from "@/lib/services/orderService";
 import { getProducts } from "@/lib/services/productService";
 import { getReviewsByProduct, addReview, deleteReview, hasUserReviewed } from "@/lib/services/reviewService";
+import { uploadReviewImage } from "@/lib/services/storageService";
 import { useAuthStore } from "@/store/useAuthStore";
 import { useCartStore } from "@/store/useCartStore";
 import { useRecentStore } from "@/store/useRecentStore";
@@ -27,6 +29,7 @@ function ProductDetail() {
   const user = useAuthStore((s) => s.user);
   const addItem = useCartStore((s) => s.addItem);
   const addRecent = useRecentStore((s) => s.addItem);
+  const isAdmin = useAuthStore((s) => s.isAdmin);
   const wished = useWishStore((s) => s.has(productId));
   const toggleWish = useWishStore((s) => s.toggle);
 
@@ -43,6 +46,9 @@ function ProductDetail() {
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewContent, setReviewContent] = useState("");
   const [submittingReview, setSubmittingReview] = useState(false);
+  const [reviewImages, setReviewImages] = useState<File[]>([]);
+  const [reviewImagePreviews, setReviewImagePreviews] = useState<string[]>([]);
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const [restockRequested, setRestockRequested] = useState(false);
   const [recommendedProducts, setRecommendedProducts] = useState<Product[]>([]);
 
@@ -137,25 +143,52 @@ function ProductDetail() {
     router.push("/cart");
   }
 
+  function handleReviewImageSelect(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = e.target.files;
+    if (!files) return;
+    const newFiles = Array.from(files).slice(0, 5 - reviewImages.length);
+    const updatedFiles = [...reviewImages, ...newFiles];
+    setReviewImages(updatedFiles);
+
+    const newPreviews = newFiles.map((f) => URL.createObjectURL(f));
+    setReviewImagePreviews((prev) => [...prev, ...newPreviews]);
+    e.target.value = "";
+  }
+
+  function handleRemoveReviewImage(index: number) {
+    URL.revokeObjectURL(reviewImagePreviews[index]);
+    setReviewImages((prev) => prev.filter((_, i) => i !== index));
+    setReviewImagePreviews((prev) => prev.filter((_, i) => i !== index));
+  }
+
   async function handleSubmitReview() {
     if (!user || !reviewContent.trim()) return;
     setSubmittingReview(true);
+
+    const imageUrls: string[] = [];
+    for (const file of reviewImages) {
+      const url = await uploadReviewImage(productId, file);
+      imageUrls.push(url);
+    }
+
     const now = new Date().toISOString().slice(0, 10);
-    const newId = await addReview({
+    const reviewData: Omit<Review, "id"> = {
       userId: user.uid,
       userName: user.email?.split("@")[0] || "익명",
       productId,
       rating: reviewRating,
       content: reviewContent.trim(),
+      images: imageUrls.length > 0 ? imageUrls : undefined,
       createdAt: now,
-    });
-    setReviews((prev) => [
-      { id: newId, userId: user.uid, userName: user.email?.split("@")[0] || "익명", productId, rating: reviewRating, content: reviewContent.trim(), createdAt: now },
-      ...prev,
-    ]);
+    };
+    const newId = await addReview(reviewData);
+    setReviews((prev) => [{ id: newId, ...reviewData }, ...prev]);
     setAlreadyReviewed(true);
     setShowReviewForm(false);
     setReviewContent("");
+    setReviewImages([]);
+    reviewImagePreviews.forEach((url) => URL.revokeObjectURL(url));
+    setReviewImagePreviews([]);
     setSubmittingReview(false);
   }
 
@@ -175,9 +208,12 @@ function ProductDetail() {
       <div className={styles.top}>
         <div className={styles.imageSection}>
           <div className={styles.mainImage}>
-            <img
+            <Image
               src={product.thumbnail}
               alt={product.name}
+              fill
+              sizes="(max-width: 768px) 100vw, 500px"
+              priority
               className={styles.detailImage}
             />
           </div>
@@ -294,7 +330,7 @@ function ProductDetail() {
       <div className={styles.reviewSection}>
         <div className={styles.reviewSectionHeader}>
           <h2 className={styles.descTitle}>리뷰 ({reviews.length})</h2>
-          {user && hasPurchased && !alreadyReviewed && (
+          {user && (isAdmin || hasPurchased) && !alreadyReviewed && (
             <button className={styles.writeReviewBtn} onClick={() => setShowReviewForm(!showReviewForm)}>
               {showReviewForm ? "취소" : "리뷰 작성"}
             </button>
@@ -330,12 +366,41 @@ function ProductDetail() {
               placeholder="상품에 대한 솔직한 리뷰를 작성해주세요"
               rows={4}
             />
+            <div className={styles.reviewImageUpload}>
+              <div className={styles.reviewImagePreviews}>
+                {reviewImagePreviews.map((src, i) => (
+                  <div key={i} className={styles.reviewImagePreview}>
+                    <img src={src} alt={`리뷰 이미지 ${i + 1}`} />
+                    <button
+                      className={styles.removeImageBtn}
+                      onClick={() => handleRemoveReviewImage(i)}
+                      type="button"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+                {reviewImages.length < 5 && (
+                  <label className={styles.addImageBtn}>
+                    <span>+</span>
+                    <span className={styles.addImageText}>{reviewImages.length}/5</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={handleReviewImageSelect}
+                      hidden
+                    />
+                  </label>
+                )}
+              </div>
+            </div>
             <button
               className={styles.submitReviewBtn}
               onClick={handleSubmitReview}
               disabled={submittingReview || !reviewContent.trim()}
             >
-              {submittingReview ? "등록 중..." : "리뷰 등록"}
+              {submittingReview ? "업로드 중..." : "리뷰 등록"}
             </button>
           </div>
         )}
@@ -353,11 +418,32 @@ function ProductDetail() {
                   <button className={styles.reviewDeleteBtn} onClick={() => handleDeleteReview(review.id)}>삭제</button>
                 )}
               </div>
+              {review.images && review.images.length > 0 && (
+                <div className={styles.reviewImages}>
+                  {review.images.map((img, i) => (
+                    <button
+                      key={i}
+                      className={styles.reviewImageThumb}
+                      onClick={() => setLightboxImage(img)}
+                      type="button"
+                    >
+                      <img src={img} alt={`리뷰 사진 ${i + 1}`} loading="lazy" />
+                    </button>
+                  ))}
+                </div>
+              )}
               <p className={styles.reviewContent}>{review.content}</p>
             </div>
           ))
         )}
       </div>
+
+      {lightboxImage && (
+        <div className={styles.lightbox} onClick={() => setLightboxImage(null)}>
+          <button className={styles.lightboxClose} onClick={() => setLightboxImage(null)}>✕</button>
+          <img src={lightboxImage} alt="리뷰 이미지 확대" className={styles.lightboxImg} />
+        </div>
+      )}
 
       {recommendedProducts.length > 0 && (
         <div className={styles.recommendSection}>
@@ -366,10 +452,11 @@ function ProductDetail() {
             {recommendedProducts.map((p) => (
               <a key={p.id} href={`/products/${p.id}`} className={styles.recommendCard}>
                 <div className={styles.recommendImage}>
-                  <img
+                  <Image
                     src={p.thumbnail}
                     alt={p.name}
-                    loading="lazy"
+                    fill
+                    sizes="(max-width: 768px) 50vw, 25vw"
                     className={styles.recommendImg}
                   />
                 </div>

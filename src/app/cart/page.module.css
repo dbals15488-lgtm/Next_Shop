@@ -401,6 +401,15 @@
 
 /* 반응형 */
 @media (max-width: 768px) {
+  .container {
+    padding: 32px 16px;
+  }
+
+  .title {
+    font-size: 22px;
+    margin-bottom: 24px;
+  }
+
   .layout {
     flex-direction: column;
   }
@@ -408,5 +417,62 @@
   .summary {
     width: 100%;
     position: static;
+  }
+
+  .item {
+    gap: 12px;
+  }
+
+  .itemImage {
+    width: 80px;
+    height: 80px;
+  }
+
+  .itemNameRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .itemBottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 500px) {
+  .container {
+    padding: 24px 12px;
+  }
+
+  .title {
+    font-size: 20px;
+    margin-bottom: 16px;
+  }
+
+  .item {
+    gap: 10px;
+    padding: 14px 0;
+  }
+
+  .itemImage {
+    width: 64px;
+    height: 64px;
+    border-radius: 6px;
+  }
+
+  .itemName {
+    font-size: 13px;
+  }
+
+  .itemOption {
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+
+  .clearBtn {
+    font-size: 12px;
+    padding: 6px 12px;
   }
 }

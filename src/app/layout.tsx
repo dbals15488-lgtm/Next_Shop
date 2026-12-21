@@ -1,8 +1,15 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { Noto_Sans_KR } from "next/font/google";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import "./globals.css";
+
+const notoSansKR = Noto_Sans_KR({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -31,7 +38,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ko">
-      <body className="flex min-h-screen flex-col">
+      <body className={`flex min-h-screen flex-col ${notoSansKR.className}`}>
         <Suspense>
           <Header />
         </Suspense>

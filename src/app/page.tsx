@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { getProducts } from "@/lib/services/productService";
 import { seedProducts } from "@/lib/seed";
 import ProductCard from "@/components/product/ProductCard";
@@ -49,14 +50,14 @@ function CarouselSection({ title, linkHref, items }: { title: string; linkHref: 
               onClick={() => setOffset((o) => Math.max(0, o - 1))}
               disabled={!hasPrev}
             >
-              <img src="https://img.icons8.com/?id=H7BgN38BQpxA&format=png&size=48" alt="이전" className={styles.carouselIcon} />
+              <Image src="https://img.icons8.com/?id=H7BgN38BQpxA&format=png&size=48" alt="이전" width={24} height={24} className={styles.carouselIcon} />
             </button>
             <button
               className={`${styles.carouselBtn} ${!hasNext ? styles.carouselBtnDisabled : ""}`}
               onClick={() => setOffset((o) => Math.min(maxOffset, o + 1))}
               disabled={!hasNext}
             >
-              <img src="https://img.icons8.com/?id=tcefkj4jmLp3&format=png&size=48" alt="다음" className={styles.carouselIcon} />
+              <Image src="https://img.icons8.com/?id=tcefkj4jmLp3&format=png&size=48" alt="다음" width={24} height={24} className={styles.carouselIcon} />
             </button>
 
           </div>

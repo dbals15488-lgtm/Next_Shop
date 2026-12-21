@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useWishStore } from "@/store/useWishStore";
 import type { Product } from "@/types";
 import styles from "./ProductCard.module.css";
@@ -23,10 +24,11 @@ export default function ProductCard({ product }: ProductCardProps) {
   return (
     <div className={styles.card}>
       <Link href={`/products/${product.id}`} className={styles.imageWrap}>
-        <img
+        <Image
           src={product.thumbnail}
           alt={product.name}
-          loading="lazy"
+          fill
+          sizes="(max-width: 768px) 50vw, 25vw"
           className={styles.productImage}
         />
         {soldOut && (

@@ -160,3 +160,26 @@
     display: none;
   }
 }
+
+@media (max-width: 500px) {
+  .container {
+    padding: 24px 12px;
+  }
+
+  .title {
+    font-size: 18px;
+  }
+
+  .tab {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .postTitle {
+    font-size: 14px;
+  }
+
+  .postMeta {
+    font-size: 11px;
+  }
+}

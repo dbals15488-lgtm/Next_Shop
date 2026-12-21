@@ -43,3 +43,22 @@
     padding: 24px 16px;
   }
 }
+
+@media (max-width: 500px) {
+  .inner {
+    padding: 20px 12px;
+    gap: 8px;
+  }
+
+  .logo {
+    font-size: 14px;
+  }
+
+  .desc {
+    font-size: 12px;
+  }
+
+  .copyright {
+    font-size: 11px;
+  }
+}

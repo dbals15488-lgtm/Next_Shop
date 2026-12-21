@@ -197,3 +197,27 @@
     flex-direction: column;
   }
 }
+
+@media (max-width: 500px) {
+  .container {
+    padding: 20px 12px;
+  }
+
+  .title {
+    font-size: 18px;
+  }
+
+  .section {
+    padding: 16px 14px;
+    border-radius: 10px;
+  }
+
+  .sectionTitle {
+    font-size: 15px;
+  }
+
+  .input {
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+}

@@ -129,6 +129,7 @@ export interface Review {
   productId: string;
   rating: number;
   content: string;
+  images?: string[];
   createdAt: string;
 }
 

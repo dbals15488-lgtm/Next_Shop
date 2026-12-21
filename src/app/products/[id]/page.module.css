@@ -16,6 +16,7 @@
 }
 
 .mainImage {
+  position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
   background: var(--color-surface);
@@ -456,6 +457,138 @@
   border-color: var(--color-error, #dc2626);
 }
 
+/* 리뷰 이미지 업로드 */
+.reviewImageUpload {
+  margin-top: 4px;
+}
+
+.reviewImagePreviews {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.reviewImagePreview {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+}
+
+.reviewImagePreview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.removeImageBtn {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 11px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.addImageBtn {
+  width: 80px;
+  height: 80px;
+  border: 2px dashed var(--color-border);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  transition: border-color 0.2s;
+  gap: 2px;
+}
+
+.addImageBtn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.addImageBtn span:first-child {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.addImageText {
+  font-size: 11px;
+}
+
+/* 리뷰 카드 이미지 */
+.reviewImages {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0;
+  flex-wrap: wrap;
+}
+
+.reviewImageThumb {
+  width: 72px;
+  height: 72px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  cursor: pointer;
+  padding: 0;
+  background: none;
+  transition: opacity 0.2s;
+}
+
+.reviewImageThumb:hover {
+  opacity: 0.8;
+}
+
+.reviewImageThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 라이트박스 */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  cursor: pointer;
+}
+
+.lightboxClose {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  background: none;
+  border: none;
+  color: #fff;
+  font-size: 28px;
+  cursor: pointer;
+}
+
+.lightboxImg {
+  max-width: 90vw;
+  max-height: 85vh;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
 .reviewContent {
   font-size: 14px;
   color: var(--color-text-secondary);
@@ -491,6 +624,7 @@
 }
 
 .recommendImage {
+  position: relative;
   width: 100%;
   aspect-ratio: 1;
   background: var(--color-surface);
@@ -529,15 +663,225 @@
 
 /* 반응형 */
 @media (max-width: 768px) {
+  .container {
+    padding: 24px 16px;
+  }
+
   .top {
     flex-direction: column;
+    gap: 24px;
   }
 
   .imageSection {
     max-width: 100%;
   }
 
+  .name {
+    font-size: 20px;
+  }
+
+  .price {
+    font-size: 22px;
+    margin-bottom: 24px;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .cartBtn,
+  .buyBtn {
+    padding: 12px;
+    font-size: 15px;
+  }
+
+  .restockBtn {
+    font-size: 15px;
+  }
+
+  .description {
+    margin-top: 32px;
+    padding-top: 24px;
+  }
+
+  .descTitle {
+    font-size: 16px;
+  }
+
+  .reviewSection {
+    margin-top: 32px;
+    padding-top: 24px;
+  }
+
+  .reviewFormCard {
+    padding: 16px;
+  }
+
+  .reviewImagePreview {
+    width: 64px;
+    height: 64px;
+  }
+
+  .addImageBtn {
+    width: 64px;
+    height: 64px;
+  }
+
+  .reviewImageThumb {
+    width: 60px;
+    height: 60px;
+  }
+
+  .recommendSection {
+    margin-top: 32px;
+    padding-top: 24px;
+  }
+
   .recommendGrid {
     grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .lightboxImg {
+    max-width: 95vw;
+    max-height: 80vh;
+  }
+}
+
+@media (max-width: 500px) {
+  .container {
+    padding: 16px 12px;
+  }
+
+  .top {
+    gap: 16px;
+  }
+
+  .category {
+    font-size: 12px;
+  }
+
+  .name {
+    font-size: 17px;
+    margin-bottom: 8px;
+  }
+
+  .price {
+    font-size: 20px;
+    margin-bottom: 16px;
+  }
+
+  .ratingRow {
+    margin-bottom: 16px;
+  }
+
+  .ratingText {
+    font-size: 12px;
+  }
+
+  .optionLabel {
+    font-size: 12px;
+  }
+
+  .optionBtn {
+    padding: 6px 14px;
+    font-size: 12px;
+  }
+
+  .quantityWrap {
+    margin-bottom: 20px;
+  }
+
+  .actions {
+    gap: 8px;
+  }
+
+  .wishDetailBtn {
+    width: 42px;
+    height: 42px;
+    font-size: 18px;
+  }
+
+  .cartBtn,
+  .buyBtn {
+    padding: 11px;
+    font-size: 14px;
+  }
+
+  .descTitle {
+    font-size: 15px;
+  }
+
+  .descText {
+    font-size: 13px;
+  }
+
+  .reviewSectionHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .writeReviewBtn {
+    font-size: 12px;
+    padding: 6px 14px;
+  }
+
+  .starBtn {
+    font-size: 20px;
+  }
+
+  .reviewTextarea {
+    font-size: 13px;
+    min-height: 80px;
+  }
+
+  .reviewImagePreview {
+    width: 56px;
+    height: 56px;
+  }
+
+  .addImageBtn {
+    width: 56px;
+    height: 56px;
+  }
+
+  .addImageBtn span:first-child {
+    font-size: 20px;
+  }
+
+  .reviewAuthor {
+    font-size: 13px;
+  }
+
+  .reviewRating {
+    font-size: 12px;
+  }
+
+  .reviewDate {
+    font-size: 11px;
+  }
+
+  .reviewContent {
+    font-size: 13px;
+  }
+
+  .reviewImageThumb {
+    width: 52px;
+    height: 52px;
+  }
+
+  .recommendGrid {
+    gap: 8px;
+  }
+
+  .recommendName {
+    padding: 8px 10px 2px;
+    font-size: 12px;
+  }
+
+  .recommendPrice {
+    padding: 0 10px 10px;
+    font-size: 13px;
   }
 }

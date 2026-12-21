@@ -406,6 +406,15 @@
 
   .hamburger {
     display: flex;
+    order: 3;
+  }
+
+  .searchBtn {
+    order: 1;
+  }
+
+  .themeToggle {
+    order: 2;
   }
 
   .mobileMenu {
@@ -431,5 +440,70 @@
 
   .dropdownWrap {
     display: none;
+  }
+}
+
+@media (max-width: 500px) {
+  .inner {
+    padding: 0 12px;
+    height: 54px;
+  }
+
+  .logo {
+    font-size: 18px;
+  }
+
+  .actions {
+    gap: 6px;
+  }
+
+  .searchBtn,
+  .themeToggle,
+  .hamburger {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+  }
+
+  .themeToggle {
+    font-size: 14px;
+  }
+
+  .searchOverlay {
+    padding: 10px 12px;
+  }
+
+  .searchInput {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .searchSubmit {
+    padding: 8px 14px;
+    font-size: 12px;
+  }
+
+  .searchClose {
+    width: 36px;
+    height: 36px;
+  }
+
+  .mobileMenu {
+    padding: 12px;
+  }
+
+  .mobileNavLink {
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+
+  .mobileLogout {
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+
+  .mobileLoginBtn {
+    padding: 12px;
+    font-size: 14px;
   }
 }

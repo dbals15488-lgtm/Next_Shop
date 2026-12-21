@@ -302,3 +302,34 @@
     width: 80px;
   }
 }
+
+@media (max-width: 500px) {
+  .container {
+    padding: 24px 12px;
+  }
+
+  .title {
+    font-size: 18px;
+    margin-bottom: 16px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .searchInput {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+
+  .priceInput {
+    width: 60px;
+    font-size: 12px;
+  }
+
+  .pagination {
+    gap: 4px;
+    margin-top: 24px;
+  }
+}

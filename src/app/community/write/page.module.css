@@ -176,3 +176,35 @@
     font-size: 24px;
   }
 }
+
+@media (max-width: 500px) {
+  .container {
+    padding: 24px 12px;
+  }
+
+  .title {
+    font-size: 20px;
+    margin-bottom: 20px;
+  }
+
+  .input {
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  .textarea {
+    padding: 12px;
+    font-size: 14px;
+    min-height: 180px;
+  }
+
+  .actions {
+    flex-direction: column;
+  }
+
+  .cancelButton,
+  .submitButton {
+    width: 100%;
+    text-align: center;
+  }
+}

@@ -199,3 +199,30 @@
     max-width: 85%;
   }
 }
+
+@media (max-width: 500px) {
+  .container {
+    padding: 16px 8px;
+  }
+
+  .chatBox {
+    height: 80vh;
+    border-radius: 10px;
+  }
+
+  .inputArea {
+    padding: 10px 12px;
+    gap: 6px;
+  }
+
+  .sendBtn {
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+
+  .messageBubble {
+    max-width: 90%;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+}

@@ -234,6 +234,15 @@
 
 /* 반응형 */
 @media (max-width: 768px) {
+  .container {
+    padding: 32px 16px;
+  }
+
+  .title {
+    font-size: 22px;
+    margin-bottom: 24px;
+  }
+
   .layout {
     flex-direction: column;
   }
@@ -241,5 +250,38 @@
   .summary {
     width: 100%;
     position: static;
+  }
+
+  .sectionTitle {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 500px) {
+  .container {
+    padding: 24px 12px;
+  }
+
+  .title {
+    font-size: 18px;
+    margin-bottom: 16px;
+  }
+
+  .sectionTitle {
+    font-size: 15px;
+    margin-bottom: 14px;
+  }
+
+  .label {
+    font-size: 13px;
+  }
+
+  .input {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+
+  .fieldGroup {
+    margin-bottom: 14px;
   }
 }

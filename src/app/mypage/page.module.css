@@ -326,6 +326,55 @@
   }
 }
 
+@media (max-width: 500px) {
+  .container {
+    padding: 24px 12px;
+  }
+
+  .title {
+    font-size: 18px;
+    margin-bottom: 16px;
+  }
+
+  .profileCard {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .profileName {
+    font-size: 16px;
+  }
+
+  .profileEmail {
+    font-size: 12px;
+  }
+
+  .tab {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .orderCard {
+    padding: 14px;
+  }
+
+  .orderItemName {
+    font-size: 13px;
+  }
+
+  .orderPrice {
+    font-size: 15px;
+  }
+
+  .wishGrid {
+    gap: 8px;
+  }
+
+  .couponCard {
+    padding: 14px;
+  }
+}
+
 /* 배송 추적 프로그레스 바 */
 .trackingBar {
   display: flex;

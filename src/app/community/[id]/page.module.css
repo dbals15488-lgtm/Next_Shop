@@ -143,3 +143,26 @@
     font-size: 20px;
   }
 }
+
+@media (max-width: 500px) {
+  .container {
+    padding: 24px 12px;
+  }
+
+  .articleHeader {
+    padding: 16px 14px;
+  }
+
+  .articleTitle {
+    font-size: 17px;
+  }
+
+  .articleContent {
+    padding: 16px 14px;
+    font-size: 13px;
+  }
+
+  .articleActions {
+    padding: 0 14px 16px;
+  }
+}
