@@ -1,10 +1,10 @@
 "use client";
 
-import { Suspense, useState, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { getProductById } from "@/lib/services/productService";
 import { getReviewsByProduct } from "@/lib/services/reviewService";
-import type { Product, ProductOption, SubOption, Review } from "@/types";
+import type { Product, Review } from "@/types";
 import productStyles from "@/app/products/[id]/page.module.css";
 import adminStyles from "../../../page.module.css";
 
@@ -15,9 +15,6 @@ function PreviewContent() {
   const [product, setProduct] = useState<Product | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedOption, setSelectedOption] = useState<ProductOption | null>(null);
-  const [selectedSub, setSelectedSub] = useState<SubOption | null>(null);
-
   useEffect(() => {
     async function load() {
       const data = await getProductById(id);
@@ -46,7 +43,6 @@ function PreviewContent() {
   }
 
   const avgRating = reviews.length > 0 ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length : 0;
-  const isSoldOut = product.options.every((opt) => opt.subOptions.every((sub) => sub.stock === 0));
   const totalStock = product.options.reduce((sum, opt) => sum + opt.subOptions.reduce((s, sub) => s + sub.stock, 0), 0);
 
   return (
@@ -83,47 +79,10 @@ function PreviewContent() {
                 </div>
               )}
 
-              <div className={productStyles.optionGroup}>
-                <p className={productStyles.optionLabel}>색상</p>
-                <div className={productStyles.optionButtons}>
-                  {product.options.map((opt) => (
-                    <button
-                      key={opt.id}
-                      onClick={() => { setSelectedOption(opt); setSelectedSub(null); }}
-                      className={`${productStyles.optionBtn} ${selectedOption?.id === opt.id ? productStyles.optionBtnActive : ""}`}
-                    >
-                      {opt.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {selectedOption && (
-                <div className={productStyles.optionGroup}>
-                  <p className={productStyles.optionLabel}>사이즈</p>
-                  <div className={productStyles.optionButtons}>
-                    {selectedOption.subOptions.map((sub) => (
-                      <button
-                        key={sub.id}
-                        onClick={() => sub.stock > 0 && setSelectedSub(sub)}
-                        className={`${productStyles.optionBtn} ${selectedSub?.id === sub.id ? productStyles.optionBtnActive : ""} ${sub.stock === 0 ? productStyles.optionBtnDisabled : ""}`}
-                      >
-                        {sub.name}{sub.stock === 0 && " (품절)"}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className={productStyles.actions}>
-                {isSoldOut ? (
-                  <button className={productStyles.restockBtn} disabled>전체 품절</button>
-                ) : (
-                  <>
-                    <button className={productStyles.cartBtn} disabled>장바구니</button>
-                    <button className={productStyles.buyBtn} disabled>바로 구매</button>
-                  </>
-                )}
+              <div className={productStyles.actions} style={{ marginTop: "16px" }}>
+                <a href={`/products/${id}`} target="_blank" rel="noopener noreferrer" className={productStyles.buyBtn} style={{ textAlign: "center", textDecoration: "none" }}>
+                  사용자 페이지로 이동 →
+                </a>
               </div>
 
               <div className={adminStyles.previewInfo}>
@@ -142,6 +101,24 @@ function PreviewContent() {
                 <div className={adminStyles.previewInfoItem}>
                   <span className={adminStyles.previewInfoLabel}>리뷰</span>
                   <span className={adminStyles.previewInfoValue}>{reviews.length}개</span>
+                </div>
+              </div>
+
+              <div className={adminStyles.stockDetail}>
+                <span className={adminStyles.stockDetailTitle}>색상/사이즈별 재고</span>
+                <div className={adminStyles.stockDetailGrid}>
+                  {product.options.map((opt) => (
+                    <div key={opt.id} className={adminStyles.stockDetailGroup}>
+                      <span className={adminStyles.stockDetailColor}>{opt.name}</span>
+                      <div className={adminStyles.stockDetailSizes}>
+                        {opt.subOptions.map((sub) => (
+                          <span key={sub.id} className={`${adminStyles.stockDetailSize} ${sub.stock === 0 ? adminStyles.stockDetailSoldOut : ""}`}>
+                            {sub.name}: {sub.stock}개
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>

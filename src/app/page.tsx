@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { getProducts } from "@/lib/services/productService";
+import { getActiveBanners } from "@/lib/services/bannerService";
 import { seedProducts } from "@/lib/seed";
 import ProductCard from "@/components/product/ProductCard";
 import { useRecentStore } from "@/store/useRecentStore";
-import type { Product } from "@/types";
+import type { Product, Banner } from "@/types";
 import styles from "./page.module.css";
 
 function useVisibleCount() {
@@ -79,15 +80,63 @@ function CarouselSection({ title, linkHref, items }: { title: string; linkHref: 
   );
 }
 
+function BannerSlider({ banners }: { banners: Banner[] }) {
+  const [current, setCurrent] = useState(0);
+
+  const next = useCallback(() => {
+    setCurrent((c) => (c + 1) % banners.length);
+  }, [banners.length]);
+
+  useEffect(() => {
+    if (banners.length <= 1) return;
+    const timer = setInterval(next, 5000);
+    return () => clearInterval(timer);
+  }, [banners.length, next]);
+
+  if (banners.length === 0) return null;
+
+  const banner = banners[current];
+
+  return (
+    <section className={styles.bannerSlider}>
+      {banner.link ? (
+        <Link href={banner.link} className={styles.bannerLink}>
+          <img src={banner.pcImage} alt={banner.title} className={styles.bannerPc} />
+          <img src={banner.mobileImage} alt={banner.title} className={styles.bannerMobile} />
+        </Link>
+      ) : (
+        <div className={styles.bannerLink}>
+          <img src={banner.pcImage} alt={banner.title} className={styles.bannerPc} />
+          <img src={banner.mobileImage} alt={banner.title} className={styles.bannerMobile} />
+        </div>
+      )}
+      {banners.length > 1 && (
+        <div className={styles.bannerDots}>
+          {banners.map((_, i) => (
+            <button
+              key={i}
+              className={`${styles.bannerDot} ${i === current ? styles.bannerDotActive : ""}`}
+              onClick={() => setCurrent(i)}
+              aria-label={`배너 ${i + 1}`}
+            />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function Home() {
   const [allProducts, setAllProducts] = useState<Product[]>([]);
+  const [banners, setBanners] = useState<Banner[]>([]);
   const recentItems = useRecentStore((state) => state.items).slice(0, 8);
 
   useEffect(() => {
     async function load() {
       await seedProducts();
-      const data = await getProducts();
+      const [data, bannerData] = await Promise.all([getProducts(), getActiveBanners()]);
       setAllProducts(data);
+      setBanners(bannerData);
     }
     load();
   }, []);
@@ -104,19 +153,23 @@ export default function Home() {
 
   return (
     <div>
-      {/* 히어로 배너 */}
-      <section className={styles.hero}>
-        <div className={styles.heroContent}>
-          <span className={styles.heroBadge}>NEW ARRIVAL</span>
-          <h1 className={styles.heroTitle}>NextShop</h1>
-          <p className={styles.heroDesc}>
-            트렌디한 패션 아이템을 만나보세요
-          </p>
-          <Link href="/products" className={styles.heroButton}>
-            쇼핑하기
-          </Link>
-        </div>
-      </section>
+      {/* 배너 */}
+      {banners.length > 0 ? (
+        <BannerSlider banners={banners} />
+      ) : (
+        <section className={styles.hero}>
+          <div className={styles.heroContent}>
+            <span className={styles.heroBadge}>NEW ARRIVAL</span>
+            <h1 className={styles.heroTitle}>NextShop</h1>
+            <p className={styles.heroDesc}>
+              트렌디한 패션 아이템을 만나보세요
+            </p>
+            <Link href="/products" className={styles.heroButton}>
+              쇼핑하기
+            </Link>
+          </div>
+        </section>
+      )}
 
       {/* 추천 상품 */}
       <section className={styles.section}>

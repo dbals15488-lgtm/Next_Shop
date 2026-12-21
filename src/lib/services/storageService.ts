@@ -64,6 +64,16 @@ export async function uploadReviewImage(
   return getDownloadURL(storageRef);
 }
 
+export async function uploadBannerImage(
+  type: "pc" | "mobile",
+  file: File
+): Promise<string> {
+  const fileName = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}.webp`;
+  const storageRef = ref(storage, `banners/${type}/${fileName}`);
+  await uploadBytes(storageRef, file);
+  return getDownloadURL(storageRef);
+}
+
 export async function deleteProductImage(imageUrl: string): Promise<void> {
   const storageRef = ref(storage, imageUrl);
   await deleteObject(storageRef);

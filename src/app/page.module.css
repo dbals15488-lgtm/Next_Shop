@@ -1,3 +1,71 @@
+/* ── 동적 배너 슬라이더 ── */
+.bannerSlider {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.bannerLink {
+  display: block;
+  width: 100%;
+  text-decoration: none;
+}
+
+.bannerPc {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.bannerMobile {
+  display: none;
+  width: 100%;
+  height: auto;
+}
+
+.bannerDots {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+}
+
+.bannerDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.2s;
+}
+
+.bannerDotActive {
+  background: #fff;
+}
+
+@media (max-width: 768px) {
+  .bannerPc {
+    display: none;
+  }
+
+  .bannerMobile {
+    display: block;
+  }
+
+  .bannerDots {
+    bottom: 10px;
+  }
+
+  .bannerDot {
+    width: 8px;
+    height: 8px;
+  }
+}
+
 /* ── 히어로 배너 ── */
 .hero {
   background: linear-gradient(135deg, #F0EDFF 0%, #E8F4FD 50%, #FFF0F0 100%);

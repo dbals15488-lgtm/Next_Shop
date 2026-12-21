@@ -12,6 +12,7 @@ const navItems = [
   { label: "매출 관리", href: "/admin/sales" },
   { label: "쿠폰 관리", href: "/admin/coupons" },
   { label: "게시판 관리", href: "/admin/posts" },
+  { label: "배너 관리", href: "/admin/banners" },
   { label: "메뉴 관리", href: "/admin/menus" },
   { label: "상담 관리", href: "/admin/chat" },
 ];

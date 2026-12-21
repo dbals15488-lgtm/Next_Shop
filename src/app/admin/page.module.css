@@ -1386,6 +1386,63 @@
   font-weight: 700;
 }
 
+.stockDetail {
+  margin-top: 12px;
+  padding: 16px;
+  background: var(--color-surface);
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+}
+
+.stockDetailTitle {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--color-text);
+  display: block;
+  margin-bottom: 12px;
+}
+
+.stockDetailGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stockDetailGroup {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.stockDetailColor {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary);
+  min-width: 50px;
+  padding-top: 2px;
+}
+
+.stockDetailSizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.stockDetailSize {
+  font-size: 12px;
+  padding: 3px 10px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  color: var(--color-text);
+}
+
+.stockDetailSoldOut {
+  color: var(--color-danger, #ef4444);
+  border-color: var(--color-danger, #ef4444);
+  opacity: 0.7;
+}
+
 /* 폼 페이지 레이아웃 */
 .formPageBody {
   display: flex;

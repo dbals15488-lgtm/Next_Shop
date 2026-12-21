@@ -7,13 +7,12 @@
 }
 
 .inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 32px;
   height: 64px;
   display: flex;
   align-items: center;
-  gap: 32px;
+  justify-content: space-between;
+  gap: 24px;
 }
 
 .logo {
@@ -41,7 +40,6 @@
   display: flex;
   align-items: center;
   gap: 4px;
-  flex: 1;
 }
 
 .navLink {

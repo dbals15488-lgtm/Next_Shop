@@ -1,6 +1,7 @@
 import {
   collection,
   doc,
+  getDoc,
   getDocs,
   addDoc,
   updateDoc,
@@ -9,7 +10,7 @@ import {
   where,
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import type { Order, OrderStatus } from "@/types";
+import type { CartItem, Order, OrderStatus, Product } from "@/types";
 
 const COLLECTION = "orders";
 
@@ -26,8 +27,37 @@ export async function getAllOrders(): Promise<Order[]> {
   return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }) as Order);
 }
 
+async function adjustStock(items: CartItem[], direction: 1 | -1): Promise<void> {
+  const grouped = new Map<string, CartItem[]>();
+  for (const item of items) {
+    const list = grouped.get(item.productId) ?? [];
+    list.push(item);
+    grouped.set(item.productId, list);
+  }
+
+  for (const [productId, cartItems] of grouped) {
+    const snap = await getDoc(doc(db, "products", productId));
+    if (!snap.exists()) continue;
+    const product = { id: snap.id, ...snap.data() } as Product;
+
+    const updatedOptions = product.options.map((opt) => ({
+      ...opt,
+      subOptions: opt.subOptions.map((sub) => {
+        const matched = cartItems.find(
+          (ci) => ci.optionId === opt.id && ci.subOptionId === sub.id
+        );
+        if (!matched) return sub;
+        return { ...sub, stock: Math.max(0, sub.stock + matched.quantity * direction) };
+      }),
+    }));
+
+    await updateDoc(doc(db, "products", productId), { options: updatedOptions });
+  }
+}
+
 export async function addOrder(order: Omit<Order, "id">): Promise<string> {
   const docRef = await addDoc(collection(db, COLLECTION), order);
+  await adjustStock(order.items, -1);
   return docRef.id;
 }
 
@@ -37,6 +67,16 @@ export async function updateOrderStatus(
   adminNote?: string,
   userCancelReason?: string,
 ): Promise<void> {
+  if (status === "cancelled") {
+    const orderSnap = await getDoc(doc(db, COLLECTION, id));
+    if (orderSnap.exists()) {
+      const order = orderSnap.data() as Order;
+      if (order.status !== "cancelled") {
+        await adjustStock(order.items, 1);
+      }
+    }
+  }
+
   const data: Record<string, string> = { status, updatedAt: new Date().toISOString() };
   if (adminNote !== undefined) data.adminNote = adminNote;
   if (userCancelReason !== undefined) data.userCancelReason = userCancelReason;

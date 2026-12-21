@@ -133,6 +133,20 @@ export interface Review {
   createdAt: string;
 }
 
+// ── 배너 ──
+export interface Banner {
+  id: string;
+  title: string;
+  pcImage: string;
+  mobileImage: string;
+  link: string;
+  order: number;
+  isActive: boolean;
+  exposureStart: string;
+  exposureEnd: string;
+  createdAt: string;
+}
+
 // ── 메뉴 ──
 export type MenuType = "product" | "board";
 
