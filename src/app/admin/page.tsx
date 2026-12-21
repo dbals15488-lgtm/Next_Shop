@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { getAllOrders } from "@/lib/services/orderService";
 import { getProducts } from "@/lib/services/productService";
-import type { Order, OrderStatus, Product } from "@/types";
+import type { Order, Product } from "@/types";
 import styles from "./page.module.css";
 
 const statusLabels: Record<string, string> = {

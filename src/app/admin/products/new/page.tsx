@@ -7,7 +7,7 @@ import { uploadProductImage } from "@/lib/services/storageService";
 import { getMenus } from "@/lib/services/menuService";
 import { useDarkMode } from "@/hooks/useDarkMode";
 import RichEditor from "@/components/common/RichEditor";
-import type { Product, ProductOption, SubOption } from "@/types";
+import type { ProductOption, SubOption } from "@/types";
 import styles from "../../page.module.css";
 
 let idCounter = 0;
@@ -42,7 +42,7 @@ export default function AdminProductNewPage() {
         .filter((m) => m.type === "product" && m.isActive && m.category)
         .map((m) => m.category!);
       setMenuCategories(cats);
-      if (cats.length > 0 && !categoryVal) setCategoryVal(cats[0]);
+      if (cats.length > 0) setCategoryVal(cats[0]);
     });
   }, []);
 
